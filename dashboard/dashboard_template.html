@@ -8,15 +8,16 @@
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7; --surface: #fcfcfb; --surface-2: #f3f2ee;
+  --page: #f4f4f2; --surface: #ffffff; --surface-2: #f6f6f4;
   --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
-  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --grid: #e8e7e1; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
   --accent: #2a78d6; --good: #006300; --bad: #d03b3b; --warn: #b77900;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
   --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
   --other: #b9b8b1;
   --heat-0: #ffffff; --heat-rgb: 42,120,214;
-  --div-neg: #e34948; --div-pos: #2a78d6;
+  --div-neg: #b9b8b1; --div-pos: #2a78d6;
+  --side-w: 224px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -28,7 +29,7 @@
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
     --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
     --other: #5c5b57; --heat-rgb: 57,135,229;
-    --div-neg: #e66767; --div-pos: #3987e5;
+    --div-neg: #5c5b57; --div-pos: #3987e5;
   }
 }
 :root[data-theme="dark"] {
@@ -40,155 +41,238 @@
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
   --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
   --other: #5c5b57; --heat-rgb: 57,135,229;
-  --div-neg: #e66767; --div-pos: #3987e5;
+  --div-neg: #5c5b57; --div-pos: #3987e5;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--page); color: var(--ink);
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums; overflow-x: hidden;
 }
-header.top {
-  position: sticky; top: 0; z-index: 20;
-  background: var(--surface); border-bottom: 1px solid var(--border);
-}
-.top-inner { max-width: 1320px; margin: 0 auto; padding: 14px 24px 0; }
-.title-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
-h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
-.sub { color: var(--muted); font-size: 12px; }
-.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 select, button {
-  font: inherit; color: var(--ink); background: var(--surface);
-  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  font: inherit; font-size: 12px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
 }
 button { cursor: pointer; }
 button:hover, select:hover { background: var(--surface-2); }
-nav.tabs { display: flex; gap: 2px; overflow-x: auto; margin-top: 10px; scrollbar-width: none; }
-nav.tabs button {
-  border: 0; border-radius: 0; background: none; padding: 10px 14px;
-  color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap;
+button:disabled { opacity: .4; cursor: default; }
+.btn-p { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.btn-p:hover { background: var(--ink-2); }
+.mut { color: var(--muted); }
+
+/* ------------------------------------------------------------ shell */
+.side {
+  position: fixed; inset: 0 auto 0 0; width: var(--side-w); z-index: 30;
+  background: var(--surface); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
 }
-nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
-main { max-width: 1320px; margin: 0 auto; padding: 20px 24px 60px; }
-section.tab { display: none; }
-section.tab.active { display: block; }
-.grid { display: grid; gap: 16px; }
-.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-@media (max-width: 900px) { .g2, .g3 { grid-template-columns: 1fr; } }
-.card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 18px; min-width: 0;
+.brand { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); }
+.brand-t { font-size: 14px; font-weight: 650; }
+.brand-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+#nav { flex: 1; overflow-y: auto; padding: 10px; }
+.nav-g { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 16px 10px 6px; }
+.nav-a {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none;
+  border-left: 2px solid transparent;
 }
-.card h2 { font-size: 14px; margin: 0 0 2px; font-weight: 620; }
-.card .hint { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
-.section-title { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 26px 0 10px; font-weight: 600; }
-.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-.tile .k { color: var(--ink-2); font-size: 12px; }
-.tile .v { font-size: 26px; font-weight: 640; letter-spacing: -0.02em; margin: 2px 0; }
-.tile .d { font-size: 12px; color: var(--muted); }
-.up-good, .down-good { color: var(--good); }
-.up-bad, .down-bad { color: var(--bad); }
-.neutral { color: var(--ink-2); }
-.badge {
-  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
-  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+.nav-a:hover { background: var(--surface-2); color: var(--ink); }
+.nav-a.on { background: var(--surface-2); color: var(--ink); font-weight: 600; border-left-color: var(--accent); border-radius: 0 6px 6px 0; }
+.nb { font-size: 11px; color: var(--muted); font-weight: 400; }
+.side-foot { border-top: 1px solid var(--border); padding: 12px 18px 14px; font-size: 11px; color: var(--muted); display: grid; gap: 4px; }
+.side-foot .st { color: var(--ink-2); }
+.side-foot button { justify-self: start; font-size: 11px; padding: 3px 8px; margin-top: 4px; }
+.shell { margin-left: var(--side-w); min-width: 0; }
+.topbar {
+  position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 12px 28px;
 }
-.badge .dot { width: 8px; height: 8px; border-radius: 50%; }
-.statusbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 16px; color: var(--ink-2); font-size: 13px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 12px; color: var(--ink-2); }
+.crumb { font-size: 11px; color: var(--muted); }
+h1 { font-size: 19px; margin: 1px 0 0; font-weight: 650; letter-spacing: -0.01em; }
+.tb-r { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cmp-l { font-size: 12px; color: var(--muted); margin-right: 4px; }
+.fpanel { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 28px; }
+.fpanel[hidden] { display: none; }
+.fl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.fl label { display: inline-flex; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+.banner {
+  margin: 16px 28px 0; padding: 10px 14px; border: 1px solid var(--bad); border-radius: 8px;
+  background: var(--surface); display: flex; gap: 8px; align-items: center;
+}
+.page { padding: 20px 28px 48px; }
+
+/* ------------------------------------------------------- page template */
+.strip { display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 12px; color: var(--ink-2); }
+.strip > span { display: inline-flex; align-items: center; gap: 6px; }
+.strip > span:not(:last-child)::after { content: "·"; color: var(--muted); margin: 0 10px; }
+.kpis { display: grid; gap: 14px; margin-top: 20px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.kpis.k4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.kpi-l { font-size: 11px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.info {
+  display: inline-flex; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--axis);
+  font-size: 9px; font-style: normal; align-items: center; justify-content: center; cursor: help; color: var(--muted);
+}
+.kpi-v { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.15; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-u { font-size: 11px; color: var(--muted); }
+.kpi-c { font-size: 12px; color: var(--ink-2); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--grid); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; margin-top: 20px; align-items: start; }
+.col-main, .rail { display: grid; gap: 14px; min-width: 0; }
+.att-wrap { margin-top: 20px; }
+.sec-l { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; margin: 28px 0 8px; }
+
+/* ---------------------------------------------------------- components */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.card-h { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.card-h h3 { font-size: 14px; margin: 0; font-weight: 650; }
+.card-hr { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.unit { font-size: 11px; color: var(--muted); font-weight: 400; }
+.card .sub { font-size: 11px; color: var(--muted); margin: -6px 0 12px; }
+.kv-r { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--grid); font-size: 12px; }
+.kv .kv-r:last-child { border-bottom: 0; }
+.kv-l { color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.kv-v { text-align: right; white-space: nowrap; }
+.kv-t { border-top: 1px solid var(--axis); border-bottom: 0; margin-top: 2px; padding-top: 7px; font-weight: 650; }
+.kv-t .kv-l { color: var(--ink); }
+.rank { display: grid; gap: 8px; }
+.rank-r { display: grid; grid-template-columns: minmax(110px, 32%) 1fr minmax(96px, auto); gap: 12px; align-items: center; font-size: 12px; }
+.rank-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.rank-t { height: 8px; background: var(--surface-2); border-radius: 2px; position: relative; }
+.rank-f { height: 100%; background: var(--accent); border-radius: 2px; }
+.rank-p { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--muted); }
+.rank-v { text-align: right; white-space: nowrap; }
+.div-t { height: 8px; position: relative; background: var(--surface-2); border-radius: 2px; }
+.div-t .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--axis); }
+.div-t .fill { position: absolute; top: 0; height: 100%; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 4px 9px; font-size: 11px; color: var(--ink-2); }
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.on { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: var(--muted); flex: none; }
+.dot.good { background: var(--good); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+.st { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.att-r { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--grid); }
+.att .att-r:last-child { border-bottom: 0; }
+.att-tag { font-size: 11px; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; padding-top: 2px; }
+.att-t { font-weight: 600; }
+.att-x { color: var(--muted); font-size: 12px; }
+.empty { color: var(--muted); padding: 8px 0; }
+.note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; font-size: 11px; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none; }
+.sw { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
 .chart { width: 100%; position: relative; }
 .chart svg { display: block; width: 100%; overflow: visible; }
 .chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-.stack100 { display: flex; height: 26px; border-radius: 6px; overflow: hidden; gap: 2px; background: var(--surface); }
+.stack100 { display: flex; height: 18px; border-radius: 3px; overflow: hidden; gap: 2px; }
 .stack100 div { height: 100%; min-width: 2px; }
-.s100-row { margin-bottom: 14px; }
-.s100-row .lab { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
-.hbars { display: grid; gap: 7px; }
-.hbar { display: grid; grid-template-columns: minmax(110px, 34%) 1fr auto; gap: 10px; align-items: center; font-size: 13px; }
-.hbar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
-.hbar .track { height: 12px; position: relative; }
-.hbar .fill { height: 100%; border-radius: 0 4px 4px 0; }
-.hbar .val { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12px; white-space: nowrap; text-align: right; min-width: 120px; }
-.div-track { height: 12px; position: relative; }
-.div-track .mid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--axis); }
-.div-track .fill { position: absolute; top: 0; height: 100%; }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
-th { color: var(--muted); font-weight: 600; font-size: 11.5px; position: sticky; top: 0; background: var(--surface); }
-td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-tr.cat-row { cursor: pointer; font-weight: 600; }
-tr.cat-row:hover td { background: var(--surface-2); }
-tr.sub-row td:first-child { padding-left: 28px; color: var(--ink-2); }
-tr.sub-row.hidden { display: none; }
-.caret { display: inline-block; width: 12px; color: var(--muted); }
-.scroll { overflow: auto; max-height: 520px; }
+.s100-row + .s100-row { margin-top: 16px; }
+.s100-row .lab { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.phase-bar { display: flex; gap: 2px; height: 28px; border-radius: 4px; overflow: hidden; }
+.phase-bar div { display: flex; align-items: center; justify-content: center; font-size: 11px; white-space: nowrap; overflow: hidden; background: var(--surface-2); color: var(--ink-2); }
+.phase-bar div.cur { background: var(--accent); color: #fff; font-weight: 600; }
+.phase-bar div.sel:not(.cur) { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink-2); }
 .tag { font-size: 11px; color: var(--ink-2); background: var(--surface-2); border-radius: 4px; padding: 1px 6px; margin-right: 3px; white-space: nowrap; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
-.filters label { font-size: 12px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
-ul.notes { margin: 0; padding-left: 18px; }
-ul.notes li { margin-bottom: 6px; }
-.note { font-size: 12px; color: var(--muted); margin-top: 10px; }
-.empty { color: var(--muted); font-style: italic; padding: 12px 0; }
-.phase-bar { display: flex; gap: 2px; height: 34px; border-radius: 8px; overflow: hidden; margin: 6px 0 4px; }
-.phase-bar div { display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; }
-.phase-bar div.cur { outline: 2px solid var(--ink); outline-offset: -2px; }
+details.more { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-top: 10px; }
+details.more > summary {
+  list-style: none; cursor: pointer; padding: 12px 16px; display: flex; gap: 12px; align-items: center;
+  font-size: 14px; font-weight: 650;
+}
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary .unit { margin-left: auto; }
+details.more > summary::after { content: "+"; width: 14px; text-align: center; color: var(--muted); font-weight: 400; font-size: 16px; }
+details.more > summary:not(:has(.unit))::after { margin-left: auto; }
+details.more[open] > summary::after { content: "−"; }
+details.more[open] > summary { border-bottom: 1px solid var(--grid); }
+.more-b { padding: 14px 16px 16px; }
+.more-b > * + * { margin-top: 16px; }
+.more-b h4 { font-size: 12px; margin: 0 0 8px; font-weight: 650; }
+
+/* -------------------------------------------------------------- tables */
+.tbl-wrap { overflow: auto; max-height: 480px; border: 1px solid var(--grid); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+tbody tr:last-child td { border-bottom: 0; }
+th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); color: var(--ink-2); font-weight: 600; font-size: 11px; white-space: nowrap; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover { color: var(--ink); }
+.sort { margin-left: 4px; font-size: 9px; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+tfoot td { font-weight: 650; background: var(--surface-2); position: sticky; bottom: 0; border-top: 1px solid var(--axis); border-bottom: 0; }
+tr.parent { cursor: pointer; }
+tr.parent:hover td { background: var(--surface-2); }
+tr.parent td:first-child { font-weight: 600; }
+tr.kid td { color: var(--ink-2); }
+tr.kid td:first-child { padding-left: 32px; }
+.caret { display: inline-block; width: 16px; color: var(--muted); font-weight: 400; }
+.pager { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.pager button { font-size: 11px; padding: 3px 8px; }
 #tip {
   position: fixed; pointer-events: none; z-index: 50; display: none;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
-  max-width: 320px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--axis);
+  border-radius: 6px; padding: 8px 10px; font-size: 12px; max-width: 320px;
 }
 #tip .t { font-weight: 600; margin-bottom: 4px; }
-#tip .r { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-#tip .r span:last-child { font-variant-numeric: tabular-nums; color: var(--ink-2); }
-.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; padding: 5px 10px; font-size: 12px; }
-.seg button.on { background: var(--ink); color: var(--surface); }
-.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: flex-start; margin-bottom: 8px; }
-@media (max-width: 600px) {
-  .top-inner, main { padding-left: 16px; padding-right: 16px; }
-  .hbar { grid-template-columns: 1fr auto; }
-  .hbar .track { grid-column: 1 / -1; order: 3; }
-  .tile .v { font-size: 20px; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .tile { padding: 12px; }
-  .hbar .val { min-width: 0; }
-  .sub { overflow-wrap: anywhere; }
+#tip .r { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#tip .r span:last-child { color: var(--ink-2); }
+
+/* ---------------------------------------------------------- responsive */
+@media (max-width: 1100px) {
+  .cols { grid-template-columns: 1fr; }
+  .kpis, .kpis.k4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.badge { white-space: normal; }
-body { overflow-x: hidden; }
+@media (max-width: 860px) {
+  .side { position: static; width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: 0; border-bottom: 1px solid var(--border); }
+  .brand { border: 0; padding: 10px 16px 0; width: 100%; }
+  .brand-s, .nav-g, .side-foot { display: none; }
+  #nav { display: flex; width: 100%; overflow-x: auto; padding: 4px 8px 0; gap: 2px; scrollbar-width: none; }
+  .nav-a { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; border-radius: 0; }
+  .nav-a.on { border-bottom-color: var(--accent); border-radius: 0; background: none; }
+  .shell { margin-left: 0; }
+  .topbar, .fpanel, .page { padding-left: 16px; padding-right: 16px; }
+  .banner { margin-left: 16px; margin-right: 16px; }
+}
+@media (max-width: 560px) {
+  .kpis, .kpis.k4 { grid-template-columns: 1fr; }
+  .rank-r { grid-template-columns: 1fr auto; }
+  .rank-t, .div-t { grid-column: 1 / -1; order: 3; }
+  .att-r { grid-template-columns: 1fr; gap: 2px; }
+  .kpi-v { font-size: 22px; }
+}
+@media print {
+  .side, .tb-r, .fpanel, .seg, .pager, #tip { display: none !important; }
+  .shell { margin: 0; }
+  body { background: #fff; }
+  .topbar { position: static; border: 0; padding: 0 0 10px; }
+  .page { padding: 0; }
+  .card, .kpi, details.more, .att-r, tr { break-inside: avoid; }
+  .tbl-wrap { max-height: none; overflow: visible; }
+  th, tfoot td { position: static; }
+  details.more > summary::after { display: none; }
+}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-inner">
-    <div class="title-row">
-      <div>
-        <h1>Time Accounting Dashboard</h1>
-        <div class="sub" id="gen"></div>
-      </div>
-      <div class="controls">
-        <label class="sub" for="monthSel">Mes</label>
-        <select id="monthSel"></select>
-        <button id="themeBtn" title="Cambiar tema">◐</button>
-      </div>
+<aside class="side">
+  <div class="brand"><div class="brand-t">Time Accounting</div><div class="brand-s">Contabilidad y presupuesto de tiempo</div></div>
+  <nav id="nav"></nav>
+  <div class="side-foot" id="sideFoot"></div>
+</aside>
+<div class="shell">
+  <header class="topbar">
+    <div><div class="crumb" id="crumb"></div><h1 id="pageTitle"></h1></div>
+    <div class="tb-r">
+      <select id="monthSel" aria-label="Período"></select>
+      <span class="cmp-l" id="cmpLabel"></span>
+      <button id="filtersBtn" aria-expanded="false" aria-controls="filters">Filtros</button>
+      <button id="pdfBtn" class="btn-p">Exportar PDF</button>
     </div>
-    <nav class="tabs" role="tablist" id="tabs"></nav>
-  </div>
-</header>
-<main>
-  <section class="tab" id="tab-overview"></section>
-  <section class="tab" id="tab-history"></section>
-  <section class="tab" id="tab-taxonomy"></section>
-  <section class="tab" id="tab-daily"></section>
-  <section class="tab" id="tab-compare"></section>
-  <section class="tab" id="tab-budget"></section>
-  <section class="tab" id="tab-quality"></section>
-</main>
+  </header>
+  <div class="fpanel" id="filters" hidden></div>
+  <div id="banner"></div>
+  <main class="page" id="page"></main>
+</div>
 <div id="tip"></div>
 
 <script>
@@ -196,6 +280,10 @@ const DATA = /*__DASHBOARD_DATA__*/null;
 </script>
 <script>
 "use strict";
+if (!DATA || !Array.isArray(DATA.months) || !DATA.months.length) {
+  document.getElementById("banner").innerHTML = `<div class="banner"><i class="dot bad"></i>No hay datos de meses cerrados para mostrar. Vuelve a generar el tablero después de un cierre mensual.</div>`;
+  throw new Error("Dashboard data missing");
+}
 /* ------------------------------------------------------------------ setup */
 const D = DATA;
 const FI = {}; D.fact_dims.forEach((d, i) => FI[d] = i + 1);
@@ -209,15 +297,16 @@ const MONTHS = D.months.map(m => {
   return Object.assign({}, m, { rows });
 });
 const BY_KEY = Object.fromEntries(MONTHS.map(m => [m.key, m]));
-const S = { month: MONTHS[MONTHS.length - 1].key, tab: "overview",
-            histDim: "Goal", dailyDim: "Goal", cmpDim: "Category",
-            cmpA: null, cmpB: null, taxF: {}, budgetPhase: null, budgetMonth: null };
+const S = { month: MONTHS[MONTHS.length - 1].key, tab: "overview", filtersOpen: false,
+            ovDim: "Goal", histDim: "Goal", histKpi: 0, dailyDim: "Goal", dailyMetric: "sleep", cmpDim: "Category",
+            cmpA: null, cmpB: null, taxF: {}, budgetPhase: null };
 
 const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 const MES_L = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DOW = ["dom","lun","mar","mié","jue","vie","sáb"];
 const monthShort = k => MES[+k.slice(5, 7) - 1] + " " + k.slice(2, 4);
 const monthLong = k => MES_L[+k.slice(5, 7) - 1] + " " + k.slice(0, 4);
+const fmtDate = s => s ? `${+s.slice(8, 10)} ${MES[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}` : "—";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtN = (v, d = 0) => (v == null || isNaN(v)) ? "—" : v.toLocaleString("es-CO", { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmtHM = min => { if (min == null || isNaN(min)) return "—"; const s = min < 0 ? "−" : ""; min = Math.abs(min);
@@ -227,6 +316,7 @@ const fmtH = min => fmtN(min / 60, 1) + " h";
 const fmtPct = (v, d = 1) => v == null || isNaN(v) ? "—" : fmtN(v, d) + "%";
 const sgn = (v, f) => (v > 0 ? "+" : v < 0 ? "−" : "±") + f(Math.abs(v));
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
 /* --------------------------------------------------------- color identity */
 const SLOTS = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
@@ -301,26 +391,49 @@ function kpis(m) {
     reviewDays: rc.filter(r => r[7] !== "NORMAL_TOLERANCE").length,
   };
 }
+/* f = compact value (tables) · fv + u = KPI tile value and unit line · hint = definition */
 const KPI_DEFS = [
-  { k: "coverage", n: "Cobertura registrada", f: v => fmtPct(v), dir: 1, dfmt: v => fmtN(v, 1) + " pp", hint: "Tiempo único registrado / capacidad" },
-  { k: "invRatio", n: "Ratio de inversión", f: v => fmtPct(v), dir: 1, dfmt: v => fmtN(v, 1) + " pp", hint: "Inversión / (Inv + Mant + Cons)" },
-  { k: "sleepH", n: "Sueño por noche", f: v => fmtN(v, 2) + " h", dir: 1, dfmt: v => fmtN(v * 60, 0) + " min", hint: "Piso presupuesto 7,5 h" },
-  { k: "disc", n: "Consumo discrecional", f: v => fmtHM(v) + "/d", dir: -1, dfmt: v => fmtHM(v), hint: "Games + Entertainment + Social (Consumption)" },
-  { k: "deep", n: "Energía Deep", f: v => fmtHM(v) + "/d", dir: 1, dfmt: v => fmtHM(v), hint: "Trabajo profundo por día" },
-  { k: "offDay", n: "Off-Device Life", f: v => fmtHM(v) + "/d", dir: 0, dfmt: v => fmtHM(v), hint: "Residual no registrado por fuentes" },
-  { k: "workout", n: "Ejercicio", f: v => fmtHM(v) + "/d", dir: 1, dfmt: v => fmtHM(v), hint: "Health & Fitness › Workout" },
-  { k: "family", n: "Tiempo en familia", f: v => fmtHM(v) + "/d", dir: 1, dfmt: v => fmtHM(v), hint: "Family Time Tracking" },
-  { k: "correction", n: "Ajustes manuales", f: v => fmtHM(v), dir: 0, dfmt: v => fmtHM(v), hint: "Minutos añadidos en revisión humana" },
-  { k: "reviewDays", n: "Días en revisión", f: v => fmtN(v), dir: -1, dfmt: v => fmtN(v), hint: "Días fuera de tolerancia" },
+  { k: "coverage", n: "Cobertura registrada", f: v => fmtPct(v), fv: v => fmtPct(v), u: "de la capacidad del reloj", dfmt: v => fmtN(v, 1) + " pp",
+    hint: "Tiempo registrado sin duplicados como porcentaje de las 24 h de cada día del período." },
+  { k: "invRatio", n: "Ratio de inversión", f: v => fmtPct(v), fv: v => fmtPct(v), u: "del tiempo clasificado", dfmt: v => fmtN(v, 1) + " pp",
+    hint: "Tiempo de Inversión ÷ (Inversión + Mantenimiento + Consumo)." },
+  { k: "sleepH", n: "Sueño por noche", f: v => fmtN(v, 2) + " h", fv: v => fmtN(v, 2) + " h", u: "promedio por noche", dfmt: v => fmtN(v * 60, 0) + " min",
+    hint: "Horas de sueño promedio por noche. El piso del presupuesto es 7,5 h." },
+  { k: "disc", n: "Consumo discrecional", f: v => fmtHM(v) + "/d", fv: fmtHM, u: "por día", dfmt: v => fmtHM(v),
+    hint: "Juegos, entretenimiento y redes sociales clasificados como Consumo, promedio por día." },
+  { k: "deep", n: "Energía profunda", f: v => fmtHM(v) + "/d", fv: fmtHM, u: "por día", dfmt: v => fmtHM(v),
+    hint: "Tiempo de trabajo concentrado (energía Deep), promedio por día." },
+  { k: "offDay", n: "Vida fuera de dispositivos", f: v => fmtHM(v) + "/d", fv: fmtHM, u: "por día", dfmt: v => fmtHM(v),
+    hint: "Parte del día que ninguna fuente registró (Off-Device Life)." },
+  { k: "workout", n: "Ejercicio", f: v => fmtHM(v) + "/d", fv: fmtHM, u: "por día", dfmt: v => fmtHM(v), hint: "Ejercicio registrado, promedio por día." },
+  { k: "family", n: "Tiempo en familia", f: v => fmtHM(v) + "/d", fv: fmtHM, u: "por día", dfmt: v => fmtHM(v), hint: "Tiempo en familia registrado, promedio por día." },
+  { k: "correction", n: "Ajustes manuales", f: v => fmtHM(v), fv: fmtHM, u: "en el período", dfmt: v => fmtHM(v), hint: "Minutos añadidos en la revisión manual del período." },
+  { k: "reviewDays", n: "Días en revisión", f: v => fmtN(v), fv: v => fmtN(v), u: "días fuera de tolerancia", dfmt: v => fmtN(v), hint: "Días cuya conciliación quedó fuera de la tolerancia normal." },
 ];
-function deltaHtml(def, cur, prev) {
-  if (prev == null || prev[def.k] == null) return `<span class="neutral">sin mes previo</span>`;
-  const dv = cur[def.k] - prev[def.k];
-  if (Math.abs(dv) < 1e-9) return `<span class="neutral">± 0 vs mes previo</span>`;
-  const arrow = dv > 0 ? "▲" : "▼";
-  const cls = def.dir === 0 ? "neutral" : (dv * def.dir > 0 ? "up-good" : "up-bad");
-  return `<span class="${cls}">${arrow} ${dv > 0 ? "+" : "−"}${def.dfmt(Math.abs(dv))}</span> <span class="neutral">vs mes previo</span>`;
+const DEF = Object.fromEntries(KPI_DEFS.map(d => [d.k, d]));
+function cmpText(dfmt, cur, prev, label) {
+  if (prev == null || cur == null || isNaN(prev) || isNaN(cur)) return `<span class="mut">Sin período previo</span>`;
+  const dv = cur - prev;
+  if (Math.abs(dv) < 1e-9) return `Sin cambio <span class="mut">vs ${esc(label)}</span>`;
+  return `${dv > 0 ? "▲ +" : "▼ −"}${dfmt(Math.abs(dv))} <span class="mut">vs ${esc(label)}</span>`;
 }
+const kpiTile = (d, cur, prev, label) => ({ l: d.n, v: d.fv(cur[d.k]), u: d.u, def: d.hint,
+  c: cmpText(d.dfmt, cur[d.k], prev ? prev[d.k] : null, label) });
+
+/* --------------------------------------------------------------- status */
+function statusInfo(status) {
+  const s = (status || "").toUpperCase();
+  if (s.startsWith("CLOSED WITH")) return { t: "Cerrado con observaciones documentadas", l: "", closed: true };
+  if (s.startsWith("CLOSED")) return { t: "Cerrado", l: "good", closed: true };
+  if (s.includes("INTERINO") || s.includes("PROVISIONAL")) return { t: "Provisional", l: "" };
+  if (s.includes("SIN CHECKLIST")) return { t: "Sin checklist de cierre", l: "warn" };
+  return { t: status ? cap(status.toLowerCase()) : "Sin estado", l: "bad" };
+}
+const dot = level => `<i class="dot ${level || ""}"></i>`;
+const statusHtml = s => { const x = statusInfo(s); return `<span class="st">${dot(x.l)}${esc(x.t)}</span>`; };
+const reconInfo = st => st === "NORMAL_TOLERANCE" ? { t: "Normal", l: "good" } : (st || "").includes("REVIEW") ? { t: "En revisión", l: "" } : { t: "Fuera de tolerancia", l: "bad" };
+const reconHtml = st => { const x = reconInfo(st); return `<span class="st">${dot(x.l)}${esc(x.t)}</span>`; };
+const monthEnd = m => `${m.key}-${String(m.month_days).padStart(2, "0")}`;
 
 /* --------------------------------------------------------------- tooltip */
 const tip = document.getElementById("tip");
@@ -337,11 +450,13 @@ const tipRows = (title, rows) => `<div class="t">${esc(title)}</div>` + rows.map
   `<div class="r"><span>${r.c ? `<i class="sw" style="background:${r.c}"></i> ` : ""}${esc(r.n)}</span><span>${esc(r.v)}</span></div>`).join("");
 function bindTips(root) {
   root.querySelectorAll("[data-tip]").forEach(el => {
+    if (el.dataset.tipBound) return; el.dataset.tipBound = "1";
     el.addEventListener("mousemove", ev => showTip(el.dataset.tip, ev));
     el.addEventListener("mouseleave", hideTip);
   });
 }
 const attrTip = html => `data-tip="${esc(html)}"`;
+const stripTags = h => String(h ?? "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").trim();
 
 /* ---------------------------------------------------------------- charts */
 function niceMax(v) {
@@ -352,19 +467,15 @@ function niceMax(v) {
 function legendHtml(items) {
   return `<div class="legend">${items.map(i => `<span><i class="sw" style="background:${i.c}"></i>${esc(i.n)}</span>`).join("")}</div>`;
 }
-function roundTop(x, y, w, h, r) {
-  r = Math.min(r, w / 2, h);
-  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
-}
 /* Vertical stacked columns. series: [{n, c, v:[...]}]; yFmt formats axis ticks. */
-function stackedColumns(el, { labels, series, height = 280, yFmt = fmtHM, valFmt = fmtHM, yMax, tickStep, tipTitle, totalLabel = "Total" }) {
-  const W = Math.max(320, el.clientWidth || 800), H = height, pl = 46, pr = 8, pt = 10, pb = 26;
+function stackedColumns(el, { labels, series, height = 320, yFmt = fmtHM, valFmt = fmtHM, yMax, tickStep, tipTitle, totalLabel = "Total" }) {
+  const W = Math.max(320, el.clientWidth || 800), H = height, pl = 42, pr = 6, pt = 8, pb = 24;
   const totals = labels.map((_, i) => series.reduce((a, s) => a + (s.v[i] || 0), 0));
   let max = yMax || niceMax(Math.max(...totals, 1));
   if (tickStep) max = Math.max(tickStep, Math.ceil(Math.max(max, ...totals) / tickStep - 1e-9) * tickStep);
   const nTicks = tickStep ? Math.round(max / tickStep) : 4;
   const iw = W - pl - pr, ih = H - pt - pb, band = iw / labels.length;
-  const bw = Math.max(3, Math.min(44, band * 0.68));
+  const bw = Math.max(3, Math.min(40, band * 0.66));
   const y = v => pt + ih - v / max * ih;
   let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">`;
   for (let t = 0; t <= nTicks; t++) {
@@ -379,13 +490,10 @@ function stackedColumns(el, { labels, series, height = 280, yFmt = fmtHM, valFmt
     const visible = series.map((s, si) => ({ s, si, v: s.v[i] || 0 })).filter(o => o.v > 0);
     visible.forEach((o, vi) => {
       const y0 = y(acc), y1 = y(acc + o.v); acc += o.v;
-      const h = Math.max(0, y0 - y1 - (vi ? 2 : 0));
-      if (h <= 0) return;
-      svg += vi === visible.length - 1
-        ? `<path d="${roundTop(x, y1, bw, h, 4)}" fill="${o.s.c}"/>`
-        : `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="${o.s.c}"/>`;
+      const h = Math.max(0, y0 - y1 - (vi ? 1 : 0));
+      if (h > 0) svg += `<rect x="${x}" y="${y1}" width="${bw}" height="${h}" fill="${o.s.c}"/>`;
     });
-    if (i % every === 0) svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle">${esc(lab)}</text>`;
+    if (i % every === 0) svg += `<text x="${cx}" y="${H - 7}" text-anchor="middle">${esc(lab)}</text>`;
     const rows = visible.slice().reverse().map(o => ({ c: o.s.c, n: o.s.n, v: valFmt(o.v) }));
     rows.push({ n: totalLabel, v: valFmt(totals[i]) });
     svg += `<rect x="${pl + band * i}" y="${pt}" width="${band}" height="${ih}" fill="transparent" ${attrTip(tipRows(tipTitle ? tipTitle(i) : lab, rows))}/>`;
@@ -394,9 +502,9 @@ function stackedColumns(el, { labels, series, height = 280, yFmt = fmtHM, valFmt
   bindTips(el);
 }
 /* Line chart with crosshair tooltip. series: [{n, c, v:[...|null]}]; refs: [{v, n}] */
-function lineChart(el, { labels, series, height = 200, yFmt = v => fmtN(v), valFmt, refs = [], yMin = 0, yMax, divider, tipTitle }) {
+function lineChart(el, { labels, series, height = 240, yFmt = v => fmtN(v), valFmt, refs = [], yMin = 0, yMax, divider, tipTitle }) {
   valFmt = valFmt || yFmt;
-  const W = Math.max(280, el.clientWidth || 600), H = height, pl = 46, pr = 12, pt = 12, pb = 26;
+  const W = Math.max(280, el.clientWidth || 600), H = height, pl = 46, pr = 12, pt = 12, pb = 24;
   const all = series.flatMap(s => s.v).filter(v => v != null).concat(refs.map(r => r.v));
   const max = yMax || niceMax(Math.max(...all, 1) * 1.05);
   const iw = W - pl - pr, ih = H - pt - pb;
@@ -414,16 +522,16 @@ function lineChart(el, { labels, series, height = 200, yFmt = v => fmtN(v), valF
     svg += `<text x="${dx + 4}" y="${pt + 10}">sistema actual →</text>`;
   }
   refs.forEach(r => {
-    svg += `<line x1="${pl}" x2="${W - pr}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="var(--ink-2)" stroke-dasharray="4 4" opacity=".6"/>`;
+    svg += `<line x1="${pl}" x2="${W - pr}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="var(--muted)" stroke-dasharray="4 4"/>`;
     svg += `<text x="${pl + 4}" y="${y(r.v) - 4}">${esc(r.n)}</text>`;
   });
   const every = Math.ceil(labels.length / Math.max(1, Math.floor(iw / 46)));
-  labels.forEach((l, i) => { if (i % every === 0) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+  labels.forEach((l, i) => { if (i % every === 0) svg += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${esc(l)}</text>`; });
   series.forEach(s => {
     let d = "", pen = false;
     s.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i) + "," + y(v); pen = true; });
     svg += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>`;
-    if (labels.length <= 40) s.v.forEach((v, i) => { if (v != null) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.c}" stroke="var(--surface)" stroke-width="2"/>`; });
+    if (labels.length <= 40) s.v.forEach((v, i) => { if (v != null) svg += `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${s.c}" stroke="var(--surface)" stroke-width="1.5"/>`; });
   });
   const band = labels.length > 1 ? iw / (labels.length - 1) : iw;
   svg += `<line class="xh" x1="0" x2="0" y1="${pt}" y2="${pt + ih}" stroke="var(--axis)" visibility="hidden"/>`;
@@ -439,115 +547,199 @@ function lineChart(el, { labels, series, height = 200, yFmt = v => fmtN(v), valF
   });
   bindTips(el);
 }
-/* Horizontal bars (HTML). rows: [{n, v, c, label, tip}] */
-function hbars(rows, { max } = {}) {
-  max = max || Math.max(...rows.map(r => r.v), 1);
-  return `<div class="hbars">${rows.map(r => `
-    <div class="hbar" ${attrTip(r.tip || tipRows(r.n, [{ n: "Valor", v: r.label }]))}>
-      <div class="name" title="${esc(r.n)}">${esc(r.n)}</div>
-      <div class="track"><div class="fill" style="width:${Math.max(0.5, r.v / max * 100)}%;background:${r.c || "var(--s1)"}"></div></div>
-      <div class="val">${r.label}</div>
+/* Ranking: label | bar | value. rows: [{n, v, label, p?(prior value, grey tick), dot?, tip}] */
+function ranking(rows, { max, empty } = {}) {
+  if (!rows.length) return `<div class="empty">${empty || "Sin datos para este período."}</div>`;
+  max = max || Math.max(...rows.map(r => Math.max(r.v, r.p || 0)), 1);
+  return `<div class="rank">${rows.map(r => `
+    <div class="rank-r" ${attrTip(r.tip || tipRows(r.n, [{ n: "Valor", v: stripTags(r.label) }]))}>
+      <div class="rank-n" title="${esc(r.n)}">${r.dot ? `<i class="sw" style="background:${r.dot}"></i>` : ""}${esc(r.n)}</div>
+      <div class="rank-t"><div class="rank-f" style="width:${Math.max(0.5, r.v / max * 100)}%"></div>${r.p != null ? `<i class="rank-p" style="left:${Math.min(100, r.p / max * 100)}%"></i>` : ""}</div>
+      <div class="rank-v">${r.label}</div>
     </div>`).join("")}</div>`;
 }
-/* Diverging bars around zero (HTML). rows: [{n, v, label, good}] */
+/* Diverging ranking around zero: positive in accent, negative in grey. rows: [{n, v, label, tip}] */
 function divBars(rows) {
+  if (!rows.length) return `<div class="empty">Sin datos para este período.</div>`;
   const max = Math.max(...rows.map(r => Math.abs(r.v)), 1);
-  return `<div class="hbars">${rows.map(r => {
-    const w = Math.abs(r.v) / max * 50;
-    const pos = r.v >= 0;
-    return `<div class="hbar" ${attrTip(r.tip || tipRows(r.n, [{ n: "Δ", v: r.label }]))}>
-      <div class="name" title="${esc(r.n)}">${esc(r.n)}</div>
-      <div class="div-track"><div class="mid"></div><div class="fill" style="${pos ? "left:50%" : `left:${50 - w}%`};width:${Math.max(0.4, w)}%;background:var(${pos ? "--div-pos" : "--div-neg"});border-radius:${pos ? "0 4px 4px 0" : "4px 0 0 4px"}"></div></div>
-      <div class="val ${r.cls || ""}">${r.label}</div></div>`;
+  return `<div class="rank">${rows.map(r => {
+    const w = Math.abs(r.v) / max * 50, pos = r.v >= 0;
+    return `<div class="rank-r" ${attrTip(r.tip || tipRows(r.n, [{ n: "Δ", v: stripTags(r.label) }]))}>
+      <div class="rank-n" title="${esc(r.n)}">${esc(r.n)}</div>
+      <div class="div-t"><div class="mid"></div><div class="fill" style="${pos ? "left:50%" : `left:${50 - w}%`};width:${Math.max(0.4, w)}%;background:var(${pos ? "--div-pos" : "--div-neg"})"></div></div>
+      <div class="rank-v">${r.label}</div></div>`;
   }).join("")}</div>`;
 }
-/* 100% stacked bar for one breakdown. */
-function stack100(title, dim, t, total) {
+/* 100% stacked bar for one breakdown (keeps the categorical palette). */
+function stack100(title, dim, t, total, days) {
   const vals = Object.keys(t).filter(k => t[k] > 0);
   const ord = (ORDER[dim] || []).filter(v => vals.includes(v)).concat(vals.filter(v => !(ORDER[dim] || []).includes(v)));
   const segs = ord.map(v => ({ n: v, v: t[v], c: colorOf(dim, v) }));
-  return `<div class="s100-row"><div class="lab"><span>${esc(title)}</span></div>
-    <div class="stack100">${segs.map(s => `<div style="flex:${s.v};background:${s.c}" ${attrTip(tipRows(s.n, [{ n: "Tiempo", v: fmtH(s.v) }, { n: "Participación", v: fmtPct(s.v / total * 100) }]))}></div>`).join("")}</div>
-    ${legendHtml(segs.map(s => ({ c: s.c, n: `${s.n} ${fmtPct(s.v / total * 100, 0)}` })))}</div>`;
+  if (!segs.length) return `<div class="empty">Sin datos para este período.</div>`;
+  return `<div class="s100-row">${title ? `<div class="lab">${esc(title)}</div>` : ""}
+    <div class="stack100">${segs.map(s => `<div style="flex:${s.v};background:${s.c}" ${attrTip(tipRows(s.n, [{ n: "Tiempo", v: fmtH(s.v) }, ...(days ? [{ n: "Por día", v: fmtHM(s.v / days) }] : []), { n: "Participación", v: fmtPct(s.v / total * 100) }]))}></div>`).join("")}</div>
+    ${legendHtml(segs.map(s => ({ c: s.c, n: `${s.n} ${days ? fmtHM(s.v / days) + " · " : ""}${fmtPct(s.v / total * 100, 0)}` })))}</div>`;
 }
-/* Heat table: rows x cols with sequential single-hue fill. */
+/* Heat table: rows x cols with sequential single-hue fill (accent). */
 function heatTable(rowKeys, colKeys, cell, { rowHead = "", fmt = v => fmtHM(v), colFmt = c => c, max } = {}) {
   let mx = max || 0;
   if (!max) rowKeys.forEach(r => colKeys.forEach(c => mx = Math.max(mx, cell(r, c) || 0)));
   const rgb = cssVar("--heat-rgb") || "42,120,214";
-  const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-  return `<div class="scroll"><table><thead><tr><th>${esc(rowHead)}</th>${colKeys.map(c => `<th class="n">${esc(colFmt(c))}</th>`).join("")}</tr></thead><tbody>
+  return `<div class="tbl-wrap"><table><thead><tr><th>${esc(rowHead)}</th>${colKeys.map(c => `<th class="n">${esc(colFmt(c))}</th>`).join("")}</tr></thead><tbody>
     ${rowKeys.map(r => `<tr><td>${esc(r)}</td>${colKeys.map(c => {
       const v = cell(r, c); const a = v ? Math.min(1, v / mx) : 0;
       const ink = a > 0.55 ? "#fff" : "var(--ink)";
-      return `<td class="n" style="background:rgba(${rgb},${(a * 0.9).toFixed(3)});color:${ink}">${v ? fmt(v) : (dark ? "·" : "·")}</td>`;
+      return `<td class="n" style="background:rgba(${rgb},${(a * 0.85).toFixed(3)});color:${ink}">${v ? fmt(v) : "·"}</td>`;
     }).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function segButtons(id, options, current) {
-  return `<div class="seg" id="${id}">${options.map(o => `<button data-v="${o}" class="${o === current ? "on" : ""}">${esc(LABEL_ES[o] || o)}</button>`).join("")}</div>`;
+  return `<div class="seg" id="${id}">${options.map(o => {
+    const [v, l] = Array.isArray(o) ? o : [o, LABEL_ES[o] || o];
+    return `<button data-v="${esc(v)}" class="${String(v) === String(current) ? "on" : ""}">${esc(l)}</button>`;
+  }).join("")}</div>`;
 }
 function bindSeg(id, fn) {
   document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener("click", () => fn(b.dataset.v)));
 }
-function table(headers, rows, numCols = []) {
-  return `<div class="scroll"><table><thead><tr>${headers.map((h, i) => `<th class="${numCols.includes(i) ? "n" : ""}">${esc(h)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${numCols.includes(i) ? "n" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+/* ----------------------------------------------------------- data table */
+/* dt({cols:[{h, num}], rows:[[html...] | {c:[html...], s?:[sortvals], kids?:[[html...]]}], total?:[html...], page?, empty?}) */
+let DT_SEQ = 0; const DT_PENDING = [];
+function dt(o) { const id = "dt" + (++DT_SEQ); DT_PENDING.push([id, o]); return `<div class="dt" id="${id}"></div>`; }
+const cols = (heads, num = []) => heads.map((h, i) => ({ h, num: num.includes(i) }));
+function sortVal(h) {
+  const t = stripTags(h).replace(/\/d$/, "").replace(/\s*\*$/, "");
+  if (t === "—" || t === "") return null;
+  const neg = /^[−-]/.test(t) ? -1 : 1, u = t.replace(/^[−+±-]\s*/, "");
+  let m = u.match(/^(\d+)h\s*(\d+)m$/); if (m) return neg * (+m[1] * 60 + +m[2]);
+  m = u.match(/^(\d+)m$/); if (m) return neg * +m[1];
+  m = u.match(/^(\d[\d.]*(?:,\d+)?)\s*(%|h|pp|min)?$/); if (m) return neg * parseFloat(m[1].replace(/\./g, "").replace(",", "."));
+  return t.toLowerCase();
 }
-function statusBadge(status) {
-  const s = (status || "").toUpperCase();
-  const [c, icon] = s.startsWith("CLOSED WITH") ? ["var(--warn)", "◐"] : s.startsWith("CLOSED") ? ["var(--good)", "✓"]
-    : s.includes("INTERINO") || s.includes("SIN CHECKLIST") ? ["var(--warn)", "…"] : ["var(--bad)", "!"];
-  return `<span class="badge"><i class="dot" style="background:${c}"></i>${icon} ${esc(status || "—")}</span>`;
+function drawDT(host, o, st) {
+  const C = o.cols, rows = o.rows.map((r, i) => Array.isArray(r) ? { c: r, i } : Object.assign({ i }, r));
+  const list = rows.slice();
+  if (st.key != null) {
+    const k = st.key, d = st.dir;
+    const val = r => r.s && r.s[k] !== undefined ? r.s[k] : sortVal(r.c[k]);
+    list.sort((a, b) => { const x = val(a), y = val(b);
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es")) * d; });
+  }
+  const ps = o.page || 15, pages = Math.max(1, Math.ceil(list.length / ps));
+  st.page = Math.min(st.page, pages - 1);
+  const view = list.slice(st.page * ps, st.page * ps + ps);
+  const cls = i => C[i] && C[i].num ? "n" : "";
+  const hasKids = rows.some(r => r.kids && r.kids.length);
+  let h = `<div class="tbl-wrap"><table><thead><tr>${C.map((c, i) => `<th class="${cls(i)} sortable" data-k="${i}">${esc(c.h)}${st.key === i ? `<span class="sort">${st.dir > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+  view.forEach(r => {
+    const kids = r.kids && r.kids.length, open = st.open.has(r.i);
+    h += `<tr class="${kids ? "parent" : ""}" ${kids ? `data-i="${r.i}" aria-expanded="${open}"` : ""}>${r.c.map((c, i) => `<td class="${cls(i)}">${i === 0 && hasKids ? `<span class="caret">${kids ? (open ? "−" : "+") : ""}</span>` : ""}${c}</td>`).join("")}</tr>`;
+    if (kids && open) r.kids.forEach(k => { h += `<tr class="kid">${k.map((c, i) => `<td class="${cls(i)}">${c}</td>`).join("")}</tr>`; });
+  });
+  if (!view.length) h += `<tr><td colspan="${C.length}" class="empty">${o.empty || "Sin datos para este período."}</td></tr>`;
+  h += `</tbody>${o.total ? `<tfoot><tr>${o.total.map((c, i) => `<td class="${cls(i)}">${c}</td>`).join("")}</tr></tfoot>` : ""}</table></div>`;
+  if (pages > 1) h += `<div class="pager"><span>${st.page * ps + 1}–${Math.min(list.length, st.page * ps + ps)} de ${list.length}</span>
+    <button data-p="-1" ${st.page ? "" : "disabled"}>‹ Anterior</button><button data-p="1" ${st.page < pages - 1 ? "" : "disabled"}>Siguiente ›</button></div>`;
+  host.innerHTML = h;
+  host.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+    const k = +th.dataset.k; st.dir = st.key === k ? -st.dir : (C[k].num ? -1 : 1); st.key = k; st.page = 0; drawDT(host, o, st); }));
+  host.querySelectorAll("tr.parent").forEach(tr => tr.addEventListener("click", () => {
+    const i = +tr.dataset.i; st.open.has(i) ? st.open.delete(i) : st.open.add(i); drawDT(host, o, st); }));
+  host.querySelectorAll(".pager button").forEach(b => b.addEventListener("click", () => { st.page += +b.dataset.p; drawDT(host, o, st); }));
+  bindTips(host);
 }
-function reconBadge(st) {
-  const c = st === "NORMAL_TOLERANCE" ? "var(--good)" : st.includes("REVIEW") ? "var(--warn)" : "var(--bad)";
-  const l = st === "NORMAL_TOLERANCE" ? "✓ normal" : st.includes("REVIEW") ? "◐ revisión" : "! " + st.toLowerCase();
-  return `<span class="badge"><i class="dot" style="background:${c}"></i>${esc(l)}</span>`;
+function mountTables() {
+  DT_PENDING.splice(0).forEach(([id, o]) => { const el = document.getElementById(id); if (el) drawDT(el, o, { key: null, dir: 1, page: 0, open: new Set() }); });
+}
+
+/* ------------------------------------------------------ page components */
+function card(title, body, { unit = "", toggle = "", sub = "" } = {}) {
+  return `<section class="card"><div class="card-h"><h3>${esc(title)}</h3><div class="card-hr">${toggle}${unit ? `<span class="unit">${esc(unit)}</span>` : ""}</div></div>${sub ? `<p class="sub">${sub}</p>` : ""}${body}</section>`;
+}
+/* Rail summary card: label/value rows + optional total line. rows: [{l, v, dot?}] */
+function railCard(title, rows, { total, unit } = {}) {
+  const body = rows.length
+    ? `<div class="kv">${rows.map(r => `<div class="kv-r"><span class="kv-l" title="${esc(r.l)}">${r.dot ? `<i class="sw" style="background:${r.dot}"></i>` : ""}${esc(r.l)}</span><span class="kv-v">${r.v}</span></div>`).join("")}</div>`
+    : `<div class="empty">Sin datos para este período.</div>`;
+  return card(title, body + (total ? `<div class="kv-r kv-t"><span class="kv-l">${esc(total[0])}</span><span class="kv-v">${total[1]}</span></div>` : ""), { unit });
+}
+function kpiRow(list) {
+  return `<div class="kpis k${list.length}">${list.map(k => `<div class="kpi">
+    <div class="kpi-l">${esc(k.l)}${k.def ? `<span class="info" ${attrTip(`<div class="t">${esc(k.l)}</div>${esc(k.def)}`)}>i</span>` : ""}</div>
+    <div class="kpi-v">${k.v}</div><div class="kpi-u">${esc(k.u || "")}</div><div class="kpi-c">${k.c || "&nbsp;"}</div></div>`).join("")}</div>`;
+}
+const strip = facts => `<div class="strip">${facts.filter(Boolean).map(f => `<span>${f}</span>`).join("")}</div>`;
+const LEVEL_RANK = { bad: 0, warn: 1 };
+/* Needs-attention card: at most 6 rows, actionable (red/amber) first. items: [{tag, title, text, level}] */
+function attentionCard(items) {
+  const all = items.slice().sort((a, b) => (LEVEL_RANK[a.level] ?? 2) - (LEVEL_RANK[b.level] ?? 2));
+  const rows = all.slice(0, 6);
+  const body = rows.length
+    ? `<div class="att">${rows.map(a => `<div class="att-r"><span class="att-tag">${dot(a.level)}${esc(a.tag)}</span><div><div class="att-t">${esc(a.title)}</div>${a.text ? `<div class="att-x">${esc(a.text)}</div>` : ""}</div></div>`).join("")}</div>`
+    : `<div class="empty">Nada pendiente.</div>`;
+  return `<div class="att-wrap">${card("Requiere atención", body, { unit: all.length > 6 ? `6 de ${all.length}` : all.length ? String(all.length) : "" })}</div>`;
+}
+const more = (title, body, note) => `<details class="more"><summary><span>${esc(title)}</span>${note ? `<span class="unit">${esc(note)}</span>` : ""}</summary><div class="more-b">${body}</div></details>`;
+const detailsBlock = list => { list = list.filter(Boolean); return list.length ? `<div class="sec-l">Detalle</div>${list.join("")}` : ""; };
+const layout = (main, rail) => `<div class="cols"><div class="col-main">${main.join("")}</div><aside class="rail">${rail.join("")}</aside></div>`;
+const emptyPage = msg => `<div class="card"><div class="empty">${esc(msg)}</div></div>`;
+/* Split a report sentence into a short title and an explanation line. */
+function splitNote(s) {
+  s = String(s || "").trim();
+  let i = s.indexOf(": "); if (i < 0 || i > 90) i = s.indexOf("; ");
+  if (i > 0 && i <= 90) return { title: s.slice(0, i), text: cap(s.slice(i + 2)) };
+  i = s.indexOf(", ");
+  if (s.length > 70 && i > 0 && i <= 90) return { title: s.slice(0, i), text: cap(s.slice(i + 2)) };
+  return { title: s, text: "" };
 }
 
 /* -------------------------------------------------------------- overview */
-function renderOverview() {
-  const m = BY_KEY[S.month], p = prevOf(m), k = kpis(m), kp = p ? kpis(p) : null;
-  const el = document.getElementById("tab-overview");
-  const goal = agg(m.rows, "Goal"), energy = agg(m.rows, "Energy"), domain = agg(m.rows, "Domain");
+function renderOverview(el) {
+  const m = BY_KEY[S.month], p = prevOf(m), k = kpis(m), kp = p ? kpis(p) : null, pl = p ? monthShort(p.key) : "";
+  const bm = budgetModel(m), floor = bm ? bm.sleepFloor : 7.5;
+  const si = statusInfo(m.status);
+  const dim = S.ovDim, t = agg(m.rows, dim);
   const cat = agg(m.rows, "Category"), catP = p ? agg(p.rows, "Category") : {};
-  const dev = agg(m.rows, "Device");
-  const catRows = Object.keys(cat).sort((a, b) => cat[b] - cat[a]).map(c => {
+  const cats = Object.keys(cat).sort((a, b) => cat[b] - cat[a]);
+  const catRank = cats.slice(0, 10).map(c => {
     const pd = cat[c] / m.days, pp = p ? (catP[c] || 0) / p.days : null;
-    const delta = pp == null ? "" : ` <span class="neutral">(${sgn(pd - pp, fmtHM)})</span>`;
-    return { n: c, v: cat[c], c: colorOf("Category", c), label: `${fmtHM(pd)}/d · ${fmtPct(cat[c] / k.total * 100)}${delta}`,
-      tip: tipRows(c, [{ n: "Total", v: fmtH(cat[c]) }, { n: "Por día", v: fmtHM(pd) }, { n: "Participación", v: fmtPct(cat[c] / k.total * 100) }, { n: "Mes previo/día", v: pp == null ? "—" : fmtHM(pp) }]) };
+    return { n: c, v: pd, p: pp, label: `${fmtHM(pd)} <span class="mut">${fmtPct(cat[c] / k.total * 100, 0)}</span>`,
+      tip: tipRows(c, [{ n: "Por día", v: fmtHM(pd) }, { n: "Participación", v: fmtPct(cat[c] / k.total * 100) }, { n: p ? `${monthShort(p.key)} por día` : "Mes previo", v: pp == null ? "—" : fmtHM(pp) }, { n: "Total del mes", v: fmtH(cat[c]) }]) };
   });
-  const devRows = Object.keys(dev).sort((a, b) => dev[b] - dev[a]).map(d => ({ n: d, v: dev[d], c: colorOf("Device", d), label: `${fmtH(dev[d])} · ${fmtPct(dev[d] / k.total * 100)}` }));
-  el.innerHTML = `
-    <div class="statusbar">
-      <strong style="color:var(--ink);font-size:15px">${esc(monthLong(m.key))}</strong>
-      ${statusBadge(m.status)}
-      <span>${m.start} → ${m.end} · ${m.days} días${m.full_month ? "" : ` de ${m.month_days}`}</span>
-      ${m.validator ? `<span>Validador: ${esc(m.validator)} checks</span>` : ""}
-      ${m.closed_on ? `<span>Cerrado: ${esc(m.closed_on)}</span>` : ""}
-    </div>
-    <div class="tiles">
-      <div class="tile"><div class="k">Capacidad del reloj</div><div class="v">${fmtN(k.capacity / 60)} h</div>
-        <div class="d">Único registrado ${fmtH(k.unique)} · Off-Device ${fmtH(k.off)}</div></div>
-      ${KPI_DEFS.map(d => `<div class="tile" title="${esc(d.hint)}"><div class="k">${esc(d.n)}</div><div class="v">${d.f(k[d.k])}</div><div class="d">${deltaHtml(d, k, kp)}</div></div>`).join("")}
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>¿En qué se fue el tiempo?</h2><p class="hint">Participación del tiempo analítico del mes (${fmtH(k.total)})</p>
-        ${stack100("Objetivo (Goal)", "Goal", goal, k.total)}
-        ${stack100("Energía", "Energy", energy, k.total)}
-        ${stack100("Dominio", "Domain", domain, k.total)}
-        <div class="note">Inversión ${fmtHM(k.inv)}/d · Mantenimiento ${fmtHM(k.mai)}/d · Consumo ${fmtHM(k.con)}/d · Recuperación ${fmtHM(k.recovery)}/d</div>
-      </div>
-      <div class="card"><h2>Categorías</h2><p class="hint">Minutos por día y participación; entre paréntesis, cambio vs mes previo</p>${hbars(catRows)}</div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Por dispositivo / fuente</h2><p class="hint">Habit = registro manual; Off-Device = residual del día</p>${hbars(devRows)}</div>
-      <div class="card"><h2>Lo que merece atención</h2><p class="hint">Del Standard Report del período</p>
-        ${m.attention && m.attention.length ? `<ul class="notes">${m.attention.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : `<div class="empty">Sin Standard Report para este período.</div>`}
-      </div>
-    </div>`;
-  bindTips(el);
+  const dev = agg(m.rows, "Device");
+  const att = [];
+  if (si.l === "warn" || si.l === "bad") att.push({ tag: "Cierre", level: si.l, title: si.t, text: "Completar el checklist de cierre del período." });
+  if (!m.full_month) att.push({ tag: "Período", title: "Mes en curso", text: `Cifras provisionales: ${m.days} de ${m.month_days} días registrados.` });
+  if (k.sleepH < floor) att.push({ tag: "Sueño", level: "warn", title: `Sueño bajo el piso: ${fmtN(k.sleepH, 2)} h por noche`, text: `El piso del presupuesto es ${fmtN(floor, 1)} h.` });
+  if (bm && bm.mode === "covered" && bm.notRec.length) att.push({ tag: "Presupuesto", level: "warn", title: `${bm.notRec.length} partidas presupuestadas sin registro`, text: "Revisar la captura: tiempo sin evidencia no es un ahorro." });
+  (m.attention || []).forEach(a => att.push(Object.assign({ tag: "Informe del mes" }, splitNote(a))));
+
+  el.innerHTML = strip([statusHtml(m.status), `${fmtDate(m.start)} – ${fmtDate(m.end)} · ${m.days} días${m.full_month ? "" : ` de ${m.month_days}`}`,
+      `${fmtN(k.reviewDays)} días en revisión`, m.validator ? `${esc(m.validator)} controles superados` : "Validación pendiente",
+      m.closed_on ? `Cerrado el ${fmtDate(m.closed_on)}` : `Fin del período: ${fmtDate(monthEnd(m))}`])
+    + kpiRow(["coverage", "invRatio", "sleepH", "disc", "deep"].map(x => kpiTile(DEF[x], k, kp, pl)))
+    + layout([
+      card("Distribución del tiempo", stack100("", dim, t, k.total, m.days)
+          + (dim === "Goal" ? `<div class="note">Inversión ${fmtHM(k.inv)}/d · Mantenimiento ${fmtHM(k.mai)}/d · Consumo ${fmtHM(k.con)}/d · Recuperación ${fmtHM(k.recovery)}/d</div>` : ""),
+        { toggle: segButtons("ovSeg", ["Goal", "Energy", "Domain"], dim), unit: "por día · % del mes" }),
+      card("Categorías principales", ranking(catRank), { unit: "por día", sub: `Top 10 de ${cats.length}. La marca gris es ${p ? monthLong(p.key) : "el mes previo"}.` }),
+    ], [
+      railCard("Universo de tiempo", [{ l: "Registrado sin duplicados", v: fmtH(k.unique) }, { l: "Fuera de dispositivos", v: fmtH(k.off) }],
+        { total: ["Capacidad del reloj", fmtH(k.capacity)], unit: "horas" }),
+      railCard("Por fuente", Object.keys(dev).sort((a, b) => dev[b] - dev[a]).map(d => ({ l: d, v: `${fmtH(dev[d])} <span class="mut">${fmtPct(dev[d] / k.total * 100, 0)}</span>` })),
+        { total: ["Total analizado", fmtH(k.total)], unit: "horas" }),
+      railCard("Otros indicadores", ["offDay", "workout", "family", "correction", "reviewDays"].map(x => ({ l: DEF[x].n, v: DEF[x].f(k[x]) }))),
+    ])
+    + attentionCard(att)
+    + detailsBlock([
+      more("Todos los indicadores", dt({ cols: cols(["Indicador", monthShort(m.key), p ? monthShort(p.key) : "Mes previo", "Cambio"], [1, 2, 3]),
+        rows: KPI_DEFS.map(d => [esc(d.n), d.f(k[d.k]), kp ? d.f(kp[d.k]) : "—", kp ? sgn(k[d.k] - kp[d.k], d.dfmt) : "—"]), page: 20 }), `${KPI_DEFS.length} indicadores`),
+      more("Todas las categorías", dt({ cols: cols(["Categoría", "Total", "Por día", "Participación", `Cambio/día vs ${pl || "previo"}`], [1, 2, 3, 4]),
+        rows: cats.map(c => [esc(c), fmtH(cat[c]), fmtHM(cat[c] / m.days), fmtPct(cat[c] / k.total * 100), p ? sgn(cat[c] / m.days - (catP[c] || 0) / p.days, fmtHM) : "—"]),
+        total: ["Total", fmtH(k.total), fmtHM(k.total / m.days), "100%", ""] }), `${cats.length} categorías`),
+    ]);
+  bindSeg("ovSeg", v => { S.ovDim = v; render(); });
 }
 
 /* --------------------------------------------------------------- history */
@@ -558,7 +750,7 @@ const HIST_MONTHS = (() => {
   if (H) H.trends.forEach(t => s.add(t[0]));
   return [...s].sort();
 })();
-const histRegime = k => FINAL_KEYS.has(k) ? "Sistema actual (Final conciliado)" : ((H && (H.trends.find(t => t[0] === k) || [])[1]) || "");
+const histRegime = k => FINAL_KEYS.has(k) ? "Sistema actual" : ((H && (H.accounting.find(a => a.month === k) || {}).regime || "").startsWith("LEGACY") ? "Registro manual (legacy)" : "Transición");
 const TREND_IDX = {};
 if (H) H.trends.forEach(t => { TREND_IDX[`${t[0]}|${t[2]}|${t[3]}`] = t[4]; });
 const hv = (k, dim, metric) => TREND_IDX[`${k}|${dim}|${metric}`];
@@ -574,23 +766,23 @@ function histValues(k, dim) {
   return out;
 }
 const HIST_KPIS = [
-  { n: "Sueño (h/noche)", fmt: v => fmtN(v, 2) + " h", refs: [{ v: 7.5, n: "piso 7,5 h" }],
+  { l: "Sueño", u: "h por noche", def: "Horas de sueño promedio por noche.", fmt: v => fmtN(v, 2) + " h", dfmt: v => fmtN(v * 60, 0) + " min", refs: [{ v: 7.5, n: "piso 7,5 h" }],
     f: k => FINAL_KEYS.has(k) ? kpis(BY_KEY[k]).sleepH : (hv(k, "anchor", "SLEEP") ?? null) / 60 || null },
-  { n: "Ratio de inversión (%)", fmt: v => fmtPct(v),
+  { l: "Ratio de inversión", u: "del tiempo clasificado", def: "Inversión ÷ (Inversión + Mantenimiento + Consumo).", fmt: v => fmtPct(v), dfmt: v => fmtN(v, 1) + " pp",
     f: k => { if (FINAL_KEYS.has(k)) return kpis(BY_KEY[k]).invRatio;
       const i = hv(k, "goal", "Investment"), m = hv(k, "goal", "Maintenance"), c = hv(k, "goal", "Consumption");
       return i == null ? null : i / ((i + m + c) || 1) * 100; } },
-  { n: "Consumo discrecional (min/día)", fmt: fmtHM,
+  { l: "Consumo discrecional", u: "por día", def: "Juegos, entretenimiento y redes sociales clasificados como Consumo.", fmt: fmtHM, dfmt: fmtHM,
     f: k => FINAL_KEYS.has(k) ? kpis(BY_KEY[k]).disc : (hv(k, "line", "DISCRETIONARY_CONSUMPTION") ?? null) },
-  { n: "Off-Device Life (min/día)", fmt: fmtHM,
+  { l: "Vida fuera de dispositivos", u: "por día", def: "Parte del día que ninguna fuente registró.", fmt: fmtHM, dfmt: fmtHM,
     f: k => FINAL_KEYS.has(k) ? kpis(BY_KEY[k]).offDay : (hv(k, "category", "Off-Device Life") ?? null) },
-  { n: "Ejercicio (min/día)", fmt: fmtHM,
+  { l: "Ejercicio", u: "por día", def: "Ejercicio registrado, promedio por día.", fmt: fmtHM, dfmt: fmtHM,
     f: k => FINAL_KEYS.has(k) ? kpis(BY_KEY[k]).workout : (hv(k, "anchor", "WORKOUT") ?? null) },
-  { n: "Familia (min/día)", fmt: fmtHM,
+  { l: "Familia", u: "por día", def: "Tiempo en familia registrado, promedio por día.", fmt: fmtHM, dfmt: fmtHM,
     f: k => FINAL_KEYS.has(k) ? kpis(BY_KEY[k]).family : (hv(k, "anchor", "FAMILY_TIME") ?? null) },
 ];
-function renderHistory() {
-  const el = document.getElementById("tab-history");
+const histVal = (def, k) => { const v = def.f(k); return v == null || isNaN(v) ? null : v; };
+function renderHistory(el) {
   const ks = HIST_MONTHS, firstFinal = ks.findIndex(k => FINAL_KEYS.has(k));
   const dim = S.histDim;
   const perMonth = ks.map(k => histValues(k, dim));
@@ -600,219 +792,246 @@ function renderHistory() {
   if (rest.length) series.push({ n: "Otras", c: "var(--other)", v: perMonth.map(o => rest.reduce((a, r) => a + (o[r] || 0), 0)) });
   if (allVals.includes("(Unmapped legacy)")) series.push({ n: "Sin mapear (legacy)", c: "var(--grid)", v: perMonth.map(o => o["(Unmapped legacy)"] || 0) });
 
+  const ki = ks.indexOf(S.month), kPrev = ki > 0 ? ks[ki - 1] : null;
+  const regimes = {}; ks.forEach(k => regimes[histRegime(k)] = (regimes[histRegime(k)] || 0) + 1);
+  const hk = HIST_KPIS[+S.histKpi] || HIST_KPIS[0];
   const catAll = ORDER.Category.slice();
   if (H) H.trends.forEach(t => { if (t[2] === "category" && !catAll.includes(t[3])) catAll.push(t[3]); });
-
   const accRows = ks.map(k => {
     if (FINAL_KEYS.has(k)) { const m = BY_KEY[k], x = kpis(m);
-      return [esc(monthShort(k)), "Actual", fmtN(x.capacity / 60), fmtN(x.unique / 60, 1), fmtN(x.off / 60, 1), fmtPct(x.coverage), fmtN(x.reviewDays), esc(m.status)]; }
+      return [esc(monthShort(k)), "Sistema actual", fmtN(x.capacity / 60), fmtN(x.unique / 60, 1), fmtN(x.off / 60, 1), fmtPct(x.coverage), fmtN(x.reviewDays), statusHtml(m.status)]; }
     const a = H && H.accounting.find(r => r.month === k);
-    return a ? [esc(monthShort(k)), a.regime.startsWith("LEGACY") ? "Legacy" : "Transición", fmtN(a.capacity_h), fmtN(a.unique_h, 1), fmtN(a.off_device_h, 1), fmtPct(a.coverage_pct), fmtN(a.review_days), esc(a.methodology.split("—")[0].trim())]
+    return a ? [esc(monthShort(k)), a.regime.startsWith("LEGACY") ? "Registro manual" : "Transición", fmtN(a.capacity_h), fmtN(a.unique_h, 1), fmtN(a.off_device_h, 1), fmtPct(a.coverage_pct), fmtN(a.review_days), esc(a.methodology.split("—")[1] ? cap(a.methodology.split("—")[1].trim()) : "")]
       : [esc(monthShort(k)), "", "", "", "", "", "", ""];
   });
+  const pending = H ? H.decisions.filter(d => /PENDING/i.test(d.status || "")) : [];
+  const att = pending.map(d => ({ tag: "Decisión", level: "warn", title: d.decision, text: d.why_it_matters }));
+  const avg = def => { const v = ks.map(k => histVal(def, k)).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
 
-  el.innerHTML = `
-    <div class="card">
-      <div class="card-head"><div><h2>Distribución diaria promedio por mes</h2>
-        <p class="hint">Minutos por día (24 h = 1.440 min). ${H ? `Meses legacy desde ${esc(H.folder)}; ` : ""}meses del sistema actual desde el Final conciliado.</p></div>
-        ${segButtons("histSeg", ["Goal", "Energy", "Domain", "Category", "Device"], dim)}</div>
-      ${legendHtml(series.map(s => ({ c: s.c, n: s.n })))}
-      <div class="chart" id="histChart"></div>
-      <div class="note">Los meses legacy (registro manual) son comparables con salvedades a nivel de bloque; "Sin mapear (legacy)" es tiempo legacy sin equivalente en la taxonomía actual. ${dim === "Device" ? "Dispositivo solo existe para meses del sistema actual." : ""}</div>
-    </div>
-    <div class="section-title">Indicadores clave en el tiempo</div>
-    <div class="grid g3">${HIST_KPIS.map((_, i) => `<div class="card"><h2>${esc(HIST_KPIS[i].n)}</h2><div class="chart" id="hk${i}"></div></div>`).join("")}</div>
-    <div class="section-title">Mapa de calor: categoría × mes (min/día)</div>
-    <div class="card">${heatTable(catAll, ks, (r, c) => histMinDay(c, "Category", r), { rowHead: "Categoría", colFmt: monthShort })}</div>
-    <div class="section-title">Contabilidad del universo de tiempo por mes</div>
-    <div class="card">${table(["Mes", "Régimen", "Capacidad h", "Único registrado h", "Off-Device h", "Cobertura", "Días revisión", "Estado / metodología"], accRows, [2, 3, 4, 5, 6])}</div>`;
+  el.innerHTML = strip([`${ks.length} meses en la serie`, `${monthLong(ks[0])} – ${monthLong(ks[ks.length - 1])}`,
+      ...Object.entries(regimes).map(([r, n]) => `${n} ${r.toLowerCase()}`), `${pending.length} decisiones pendientes`])
+    + kpiRow(HIST_KPIS.slice(0, 5).map(d => ({ l: d.l, v: d.fmt(histVal(d, S.month)), u: d.u, def: d.def,
+        c: cmpText(d.dfmt, histVal(d, S.month), kPrev ? histVal(d, kPrev) : null, kPrev ? monthShort(kPrev) : "") })))
+    + layout([
+      card("Distribución diaria promedio por mes", legendHtml(series.map(s => ({ c: s.c, n: s.n }))) + `<div class="chart" id="histChart" style="margin-top:10px"></div>`,
+        { toggle: segButtons("histSeg", ["Goal", "Energy", "Domain", "Category", "Device"], dim), unit: "horas por día" }),
+      card("Indicador en el tiempo", `<div class="chart" id="histKpi"></div>`,
+        { toggle: segButtons("histKpiSeg", HIST_KPIS.map((d, i) => [i, d.l]), +S.histKpi), unit: hk.u }),
+    ], [
+      railCard("Origen de los datos", Object.entries(regimes).map(([r, n]) => ({ l: r, v: `${n} meses` })), { total: ["Meses en la serie", `${ks.length}`] }),
+      railCard("Promedio de la serie", HIST_KPIS.map(d => ({ l: d.l, v: avg(d) == null ? "—" : d.fmt(avg(d)) }))),
+    ])
+    + attentionCard(att)
+    + detailsBlock([
+      more("Mapa de calor: categoría por mes", heatTable(catAll, ks, (r, c) => histMinDay(c, "Category", r), { rowHead: "Categoría", colFmt: monthShort }), "min por día"),
+      more("Contabilidad del tiempo por mes", dt({ cols: cols(["Mes", "Origen", "Capacidad h", "Registrado h", "Fuera de dispositivos h", "Cobertura", "Días en revisión", "Estado / método"], [2, 3, 4, 5, 6]),
+        rows: accRows.map((r, i) => ({ c: r, s: [ks[i]] })), page: 15 }), `${ks.length} meses`),
+      more("Método", `<p class="note" style="margin:0">Los meses de registro manual (legacy) provienen del análisis histórico anual${H ? ` (${esc(H.folder.replace("Annual_", "").replace("_to_", " a "))})` : ""} y son comparables con salvedades a nivel de bloque. "Sin mapear (legacy)" es tiempo sin equivalente en la taxonomía actual. Los meses del sistema actual provienen del cierre conciliado. ${dim === "Device" ? "La fuente solo existe para meses del sistema actual." : ""}</p>`),
+    ]);
   stackedColumns(document.getElementById("histChart"), {
     labels: ks.map(monthShort), series, yMax: 1440, tickStep: 240,
     yFmt: v => fmtN(v / 60) + "h", tipTitle: i => `${monthLong(ks[i])} · ${histRegime(ks[i])}`, totalLabel: "Total/día" });
-  HIST_KPIS.forEach((def, i) => lineChart(document.getElementById("hk" + i), {
-    labels: ks.map(monthShort), series: [{ n: def.n, c: "var(--s1)", v: ks.map(k => { const v = def.f(k); return v == null || isNaN(v) ? null : v; }) }],
-    yFmt: def.fmt, refs: def.refs || [], divider: firstFinal, height: 190, tipTitle: j => monthLong(ks[j]) }));
-  bindSeg("histSeg", v => { S.histDim = v; renderHistory(); });
-  bindTips(el);
+  lineChart(document.getElementById("histKpi"), {
+    labels: ks.map(monthShort), series: [{ n: hk.l, c: "var(--accent)", v: ks.map(k => histVal(hk, k)) }],
+    yFmt: hk.fmt, refs: hk.refs || [], divider: firstFinal, tipTitle: j => monthLong(ks[j]) });
+  bindSeg("histSeg", v => { S.histDim = v; render(); });
+  bindSeg("histKpiSeg", v => { S.histKpi = +v; render(); });
 }
 
 /* -------------------------------------------------------------- taxonomy */
-function renderTaxonomy() {
+const TAX_DIMS = ["Device", "Domain", "Energy", "Goal"];
+function renderTaxonomy(el) {
   const m = BY_KEY[S.month], p = prevOf(m);
-  const el = document.getElementById("tab-taxonomy");
   const F = S.taxF;
-  const pass = r => ["Device", "Goal", "Energy", "Domain"].every(d => !F[d] || r[d] === F[d]);
+  const pass = r => TAX_DIMS.every(d => !F[d] || r[d] === F[d]);
   const rows = m.rows.filter(pass), prows = p ? p.rows.filter(pass) : [];
-  const total = sum(m.rows), ftotal = sum(rows);
-  const opts = d => [...new Set(m.rows.map(r => r[d]))].sort();
-
+  const total = sum(m.rows), ftotal = sum(rows), fdays = rows.length ? m.days : 1;
+  const active = TAX_DIMS.filter(d => F[d]);
   const cat = agg(rows, "Category"), catP = agg(prows, "Category");
   const cats = Object.keys(cat).sort((a, b) => cat[b] - cat[a]);
-  let body = "";
-  cats.forEach((c, ci) => {
+  const count = (rs, d) => new Set(rs.map(r => r[d])).size;
+  const counts = rs => ({ total: sum(rs) / 60, cats: count(rs, "Category"), subs: new Set(rs.map(r => r.Category + "|" + r.Subcategory)).size, acts: count(rs, "Activity") });
+  const cN = counts(rows), cP = p ? counts(prows) : null, pl = p ? monthShort(p.key) : "";
+  const tree = cats.map(c => {
     const subRows = rows.filter(r => r.Category === c);
     const sub = agg(subRows, "Subcategory"), subP = agg(prows.filter(r => r.Category === c), "Subcategory");
     const dP = p ? cat[c] / m.days - (catP[c] || 0) / p.days : null;
-    body += `<tr class="cat-row" data-c="${ci}"><td><span class="caret">▸</span><i class="sw" style="background:${colorOf("Category", c)}"></i> ${esc(c)}</td>
-      <td class="n">${fmtH(cat[c])}</td><td class="n">${fmtHM(cat[c] / m.days)}</td><td class="n">${fmtPct(cat[c] / total * 100)}</td>
-      <td class="n">${dP == null ? "—" : sgn(dP, fmtHM)}</td><td></td></tr>`;
-    Object.keys(sub).sort((a, b) => sub[b] - sub[a]).forEach(s => {
-      const sr = subRows.filter(r => r.Subcategory === s);
-      const tags = ["Domain", "Energy", "Goal"].map(d => { const t = agg(sr, d); return Object.keys(t).sort((a, b) => t[b] - t[a]).map(v => `<span class="tag">${esc(v)}</span>`).join(""); }).join(" ");
-      const devs = Object.keys(agg(sr, "Device")).join(", ");
-      const dS = p ? sub[s] / m.days - (subP[s] || 0) / p.days : null;
-      body += `<tr class="sub-row hidden" data-p="${ci}"><td title="${esc(devs)}">${esc(s)}</td><td class="n">${fmtH(sub[s])}</td>
-        <td class="n">${fmtHM(sub[s] / m.days)}</td><td class="n">${fmtPct(sub[s] / total * 100)}</td><td class="n">${dS == null ? "—" : sgn(dS, fmtHM)}</td><td>${tags}</td></tr>`;
-    });
+    return { c: [`<i class="sw" style="background:${colorOf("Category", c)}"></i> ${esc(c)}`, fmtH(cat[c]), fmtHM(cat[c] / m.days), fmtPct(cat[c] / total * 100), dP == null ? "—" : sgn(dP, fmtHM), ""],
+      s: [c.toLowerCase()],
+      kids: Object.keys(sub).sort((a, b) => sub[b] - sub[a]).map(s => {
+        const sr = subRows.filter(r => r.Subcategory === s);
+        const tags = ["Domain", "Energy", "Goal"].map(d => { const t = agg(sr, d); return Object.keys(t).sort((a, b) => t[b] - t[a]).map(v => `<span class="tag">${esc(v)}</span>`).join(""); }).join(" ");
+        const dS = p ? sub[s] / m.days - (subP[s] || 0) / p.days : null;
+        return [esc(s), fmtH(sub[s]), fmtHM(sub[s] / m.days), fmtPct(sub[s] / total * 100), dS == null ? "—" : sgn(dS, fmtHM), tags];
+      }) };
   });
-
   const act = agg(rows, "Activity");
-  const actRows = Object.keys(act).sort((a, b) => act[b] - act[a]).slice(0, 15).map(a => {
+  const actRank = Object.keys(act).sort((a, b) => act[b] - act[a]).slice(0, 10).map(a => {
     const c = (rows.find(r => r.Activity === a) || {}).Category;
-    return { n: a, v: act[a], c: colorOf("Category", c), label: `${fmtH(act[a])} · ${fmtHM(act[a] / m.days)}/d`,
+    return { n: a, v: act[a] / m.days, label: fmtHM(act[a] / m.days),
       tip: tipRows(a, [{ n: "Categoría", v: c }, { n: "Total", v: fmtH(act[a]) }, { n: "Por día", v: fmtHM(act[a] / m.days) }]) };
   });
+  const catRank = cats.map(c => { const pd = cat[c] / m.days, pp = p ? (catP[c] || 0) / p.days : null;
+    return { n: c, v: pd, p: pp, label: `${fmtHM(pd)} <span class="mut">${fmtPct(cat[c] / (ftotal || 1) * 100, 0)}</span>` }; });
   const cellMD = (d1, d2) => (a, b) => sum(rows, r => r[d1] === a && r[d2] === b) / m.days;
   const keysOf = d => (ORDER[d] || []).filter(v => rows.some(r => r[d] === v)).concat([...new Set(rows.map(r => r[d]))].filter(v => !(ORDER[d] || []).includes(v)));
+  const railDim = d => { const t = agg(rows, d); return railCard(LABEL_ES[d], keysOf(d).map(v => ({ l: v, dot: colorOf(d, v), v: `${fmtHM((t[v] || 0) / m.days)} <span class="mut">${fmtPct((t[v] || 0) / (ftotal || 1) * 100, 0)}</span>` })),
+    { total: ["Total por día", fmtHM(ftotal / m.days)], unit: "por día" }); };
+  const map = agg(m.rows, "Taxonomy_Mapping");
+  const att = [];
+  if (map["50/50 Uncategorized split"]) att.push({ tag: "Clasificación", title: `${fmtH(map["50/50 Uncategorized split"])} repartidas 50/50 sin categoría`, text: "Revisar la clasificación de estas actividades." });
+  if (m.eda_review && m.eda_review.rows && m.eda_review.rows.length) att.push({ tag: "Clasificación", title: `${m.eda_review.rows.length} candidatos de revisión de taxonomía`, text: "Subcategorías con clasificación dudosa; detalle en Calidad y cierre." });
+  if (!rows.length) { el.innerHTML = strip([`${monthLong(m.key)}`, `Filtros activos: ${active.map(d => `${LABEL_ES[d]} = ${esc(F[d])}`).join(" · ")}`]) + `<div style="margin-top:20px">${emptyPage("Ningún registro coincide con los filtros. Ajusta o limpia los filtros.")}</div>`; return; }
 
-  el.innerHTML = `
-    <div class="filters">${["Device", "Domain", "Energy", "Goal"].map(d => `<label>${LABEL_ES[d]}
-      <select data-f="${d}"><option value="">Todos</option>${opts(d).map(o => `<option ${F[d] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`).join("")}
-      <span class="sub">${Object.values(F).some(Boolean) ? `Filtrado: ${fmtH(ftotal)} de ${fmtH(total)}` : `Total: ${fmtH(total)} · ${monthLong(m.key)}`}</span>
-      <button id="expandAll">Expandir todo</button></div>
-    <div class="card"><h2>Árbol de taxonomía: Categoría → Subcategoría</h2>
-      <p class="hint">Clic en una categoría para ver sus subcategorías. Etiquetas = Dominio · Energía · Objetivo. Δ = cambio en min/día vs ${p ? monthLong(p.key) : "—"}. Participación sobre el total del mes.</p>
-      <div class="scroll" style="max-height:640px"><table><thead><tr><th>Categoría / Subcategoría</th><th class="n">Total</th><th class="n">Por día</th><th class="n">Part.</th><th class="n">Δ/día</th><th>Dominio · Energía · Objetivo</th></tr></thead><tbody>${body}</tbody></table></div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Dominio × Objetivo</h2><p class="hint">Minutos por día</p>${heatTable(keysOf("Domain"), keysOf("Goal"), cellMD("Domain", "Goal"), { rowHead: "Dominio" })}</div>
-      <div class="card"><h2>Dominio × Energía</h2><p class="hint">Minutos por día</p>${heatTable(keysOf("Domain"), keysOf("Energy"), cellMD("Domain", "Energy"), { rowHead: "Dominio" })}</div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Categoría × Dispositivo</h2><p class="hint">Minutos por día</p>${heatTable(keysOf("Category"), keysOf("Device"), cellMD("Category", "Device"), { rowHead: "Categoría" })}</div>
-      <div class="card"><h2>Top 15 actividades</h2><p class="hint">Nivel más fino del Final (Activity)</p>${hbars(actRows)}</div>
-    </div>`;
-  el.querySelectorAll("select[data-f]").forEach(s => s.addEventListener("change", () => { S.taxF[s.dataset.f] = s.value; renderTaxonomy(); }));
-  el.querySelectorAll("tr.cat-row").forEach(tr => tr.addEventListener("click", () => {
-    const open = tr.querySelector(".caret").textContent === "▸";
-    tr.querySelector(".caret").textContent = open ? "▾" : "▸";
-    el.querySelectorAll(`tr.sub-row[data-p="${tr.dataset.c}"]`).forEach(r => r.classList.toggle("hidden", !open));
-  }));
-  document.getElementById("expandAll").addEventListener("click", () => {
-    el.querySelectorAll("tr.sub-row").forEach(r => r.classList.remove("hidden"));
-    el.querySelectorAll(".caret").forEach(c => c.textContent = "▾");
-  });
-  bindTips(el);
+  el.innerHTML = strip([`${monthLong(m.key)}`, active.length ? `Filtrado: ${fmtH(ftotal)} de ${fmtH(total)}` : `Total analizado: ${fmtH(total)}`,
+      active.length ? `Filtros: ${active.map(d => `${LABEL_ES[d]} = ${esc(F[d])}`).join(", ")}` : "Sin filtros", `${cats.length} categorías · ${cN.subs} subcategorías · ${cN.acts} actividades`])
+    + kpiRow([
+      { l: "Tiempo analizado", v: fmtN(cN.total, 1) + " h", u: active.length ? "con los filtros aplicados" : "en el período", def: "Horas clasificadas en la taxonomía, incluida la vida fuera de dispositivos.", c: cmpText(v => fmtN(v, 1) + " h", cN.total, cP && cP.total, pl) },
+      { l: "Categorías activas", v: fmtN(cN.cats), u: "con tiempo registrado", def: "Categorías con al menos un minuto en el período.", c: cmpText(fmtN, cN.cats, cP && cP.cats, pl) },
+      { l: "Subcategorías activas", v: fmtN(cN.subs), u: "con tiempo registrado", def: "Subcategorías con al menos un minuto en el período.", c: cmpText(fmtN, cN.subs, cP && cP.subs, pl) },
+      { l: "Actividades distintas", v: fmtN(cN.acts), u: "nivel más fino", def: "Aplicaciones, sitios o hábitos distintos registrados en el período.", c: cmpText(fmtN, cN.acts, cP && cP.acts, pl) },
+    ])
+    + layout([
+      card("Categorías", ranking(catRank), { unit: "por día", sub: `La marca gris es ${p ? monthLong(p.key) : "el mes previo"}.` }),
+      card("Actividades principales", ranking(actRank), { unit: "por día", sub: "Top 10 actividades del período." }),
+    ], [railDim("Goal"), railDim("Energy"), railDim("Domain")])
+    + attentionCard(att)
+    + detailsBlock([
+      more("Árbol de taxonomía: categoría y subcategoría", dt({ cols: cols(["Categoría / subcategoría", "Total", "Por día", "Participación", `Cambio/día vs ${pl || "previo"}`, "Dominio · Energía · Objetivo"], [1, 2, 3, 4]),
+        rows: tree, total: ["Total", fmtH(ftotal), fmtHM(ftotal / fdays), fmtPct(ftotal / total * 100), "", ""], page: 25 }), `${cats.length} categorías`),
+      more("Dominio por objetivo", heatTable(keysOf("Domain"), keysOf("Goal"), cellMD("Domain", "Goal"), { rowHead: "Dominio" }), "min por día"),
+      more("Dominio por energía", heatTable(keysOf("Domain"), keysOf("Energy"), cellMD("Domain", "Energy"), { rowHead: "Dominio" }), "min por día"),
+      more("Categoría por fuente", heatTable(keysOf("Category"), keysOf("Device"), cellMD("Category", "Device"), { rowHead: "Categoría" }), "min por día"),
+    ]);
 }
 
 /* ----------------------------------------------------------------- daily */
 function dateOf(m, d) { return m.key + "-" + String(d).padStart(2, "0"); }
 function dow(m, d) { return new Date(Date.UTC(+m.key.slice(0, 4), +m.key.slice(5, 7) - 1, d)).getUTCDay(); }
-function renderDaily() {
-  const m = BY_KEY[S.month], dim = S.dailyDim;
-  const el = document.getElementById("tab-daily");
+function dailyStats(m, floor) {
   const days = Array.from({ length: m.days }, (_, i) => i + 1);
+  const sleep = days.map(d => sum(m.rows, r => r.d === d && isSleep(r)) / 60);
+  return { days, sleep, under: sleep.filter(v => v < floor).length };
+}
+function renderDaily(el) {
+  const m = BY_KEY[S.month], p = prevOf(m), dim = S.dailyDim, k = kpis(m), kp = p ? kpis(p) : null, pl = p ? monthShort(p.key) : "";
+  const bm = budgetModel(m), floor = bm ? bm.sleepFloor : 7.5;
+  const ds = dailyStats(m, floor), dsP = p ? dailyStats(p, floor) : null, days = ds.days;
   const vals = [...new Set(m.rows.map(r => r[dim]))];
   const { keep, rest } = foldSeries(dim, vals);
   const byDay = days.map(d => agg(m.rows.filter(r => r.d === d), dim));
   const series = keep.map(v => ({ n: v, c: colorOf(dim, v), v: byDay.map(o => o[v] || 0) }));
   if (rest.length) series.push({ n: "Otras", c: "var(--other)", v: byDay.map(o => rest.reduce((a, r) => a + (o[r] || 0), 0)) });
+  const METRICS = { sleep: ["Sueño", ds.sleep, [{ v: floor, n: `piso ${fmtN(floor, 1)} h` }]],
+    deep: ["Energía profunda", days.map(d => sum(m.rows, r => r.d === d && r.Energy === "Deep") / 60), []],
+    disc: ["Consumo discrecional", days.map(d => sum(m.rows, r => r.d === d && isDisc(r)) / 60), []] };
+  const met = METRICS[S.dailyMetric] || METRICS.sleep;
 
-  const sleep = days.map(d => sum(m.rows, r => r.d === d && isSleep(r)) / 60);
-  const deep = days.map(d => sum(m.rows, r => r.d === d && r.Energy === "Deep") / 60);
-  const disc = days.map(d => sum(m.rows, r => r.d === d && isDisc(r)) / 60);
+  const wk = days.filter(d => ![0, 6].includes(dow(m, d))), we = days.filter(d => [0, 6].includes(dow(m, d)));
+  const goalVals = FIXED_ORDER.Goal.filter(v => m.rows.some(r => r.Goal === v));
+  const avgOf = (ds_, f) => sum(m.rows, r => f(r) && ds_.includes(r.d)) / (ds_.length || 1);
+  const prof = goalVals.map(v => ({ v, a: avgOf(wk, r => r.Goal === v), b: avgOf(we, r => r.Goal === v) }));
+  const rc = m.recon || [];
+  const reviewRc = rc.filter(r => r[7] !== "NORMAL_TOLERANCE");
+  const closed = statusInfo(m.status).closed;
+  const att = reviewRc.map(r => ({ tag: "Conciliación", level: closed ? "" : "warn", title: `${fmtDate(dateOf(m, r[0]))} (${DOW[dow(m, r[0])]}) · ${reconInfo(r[7]).t.toLowerCase()}`,
+    text: `Registrado ${fmtHM(r[2])} · ajuste ${r[3] ? "+" + fmtHM(r[3]) : "ninguno"} · fuera de dispositivos ${fmtHM(r[5])}${closed ? " · documentado en el cierre" : ""}` }));
+  if (ds.under) att.unshift({ tag: "Sueño", level: "warn", title: `${ds.under} noches bajo el piso de ${fmtN(floor, 1)} h`, text: `Promedio del mes: ${fmtN(k.sleepH, 2)} h por noche.` });
+  const recRows = rc.map(r => ({ c: [`${fmtDate(dateOf(m, r[0]))} <span class="mut">${DOW[dow(m, r[0])]}</span>`, fmtHM(r[1]), fmtHM(r[2]), r[3] ? "+" + fmtHM(r[3]) : "—", fmtHM(r[5]), reconHtml(r[7])], s: [r[0]] }));
 
-  const wk = { lab: "Lun–Vie", ds: days.filter(d => ![0, 6].includes(dow(m, d))) }, we = { lab: "Sáb–Dom", ds: days.filter(d => [0, 6].includes(dow(m, d))) };
-  const profDim = ["Goal", "Energy"].includes(dim) ? dim : "Goal";
-  const profVals = (ORDER[profDim] || []).filter(v => vals.length && m.rows.some(r => r[profDim] === v));
-  const prof = profVals.map(v => {
-    const a = sum(m.rows, r => r[profDim] === v && wk.ds.includes(r.d)) / (wk.ds.length || 1);
-    const b = sum(m.rows, r => r[profDim] === v && we.ds.includes(r.d)) / (we.ds.length || 1);
-    return [`<i class="sw" style="background:${colorOf(profDim, v)}"></i> ${esc(v)}`, fmtHM(a), fmtHM(b), sgn(b - a, fmtHM)];
-  });
-
-  const recRows = (m.recon || []).map(r => [`${dateOf(m, r[0])} <span class="sub">${DOW[dow(m, r[0])]}</span>`,
-    fmtHM(r[1]), fmtHM(r[2]), r[3] ? "+" + fmtHM(r[3]) : "—", fmtHM(r[5]), reconBadge(r[7])]);
-
-  el.innerHTML = `
-    <div class="card">
-      <div class="card-head"><div><h2>Composición de cada día — ${esc(monthLong(m.key))}</h2><p class="hint">Minutos por día; cada columna suma 24 h (incluye Off-Device Life) más el solapamiento registrado, si lo hay</p></div>
-        ${segButtons("daySeg", ["Goal", "Energy", "Domain", "Category", "Device"], dim)}</div>
-      ${legendHtml(series.map(s => ({ c: s.c, n: s.n })))}
-      <div class="chart" id="dayChart"></div>
-    </div>
-    <div class="grid g3" style="margin-top:16px">
-      <div class="card"><h2>Sueño por noche</h2><p class="hint">Horas · piso 7,5 h</p><div class="chart" id="dSleep"></div></div>
-      <div class="card"><h2>Energía Deep por día</h2><p class="hint">Horas</p><div class="chart" id="dDeep"></div></div>
-      <div class="card"><h2>Consumo discrecional por día</h2><p class="hint">Horas</p><div class="chart" id="dDisc"></div></div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Entre semana vs fin de semana</h2><p class="hint">Promedio min/día por ${esc(LABEL_ES[profDim])} (${wk.ds.length} días hábiles · ${we.ds.length} de fin de semana)</p>
-        ${table([LABEL_ES[profDim], wk.lab, we.lab, "Δ fin de semana"], prof, [1, 2, 3])}</div>
-      <div class="card"><h2>Conciliación diaria</h2><p class="hint">Registrado original → corregido, ajuste manual, residual Off-Device y estado de tolerancia</p>
-        ${recRows.length ? table(["Fecha", "Original", "Corregido", "Ajuste", "Off-Device", "Estado"], recRows, [1, 2, 3, 4]) : `<div class="empty">Sin conciliación diaria.</div>`}</div>
-    </div>`;
-  const tt = i => `${dateOf(m, days[i])} (${DOW[dow(m, days[i])]})`;
-  stackedColumns(document.getElementById("dayChart"), { labels: days.map(String), series, yMax: 1440, tickStep: 240, yFmt: v => fmtN(v / 60) + "h", tipTitle: tt, height: 300 });
-  const hf = v => fmtN(v, 1) + "h";
-  lineChart(document.getElementById("dSleep"), { labels: days.map(String), series: [{ n: "Sueño", c: "var(--s3)", v: sleep }], refs: [{ v: 7.5, n: "7,5 h" }], yFmt: hf, height: 180, tipTitle: tt });
-  lineChart(document.getElementById("dDeep"), { labels: days.map(String), series: [{ n: "Deep", c: "var(--s1)", v: deep }], yFmt: hf, height: 180, tipTitle: tt });
-  lineChart(document.getElementById("dDisc"), { labels: days.map(String), series: [{ n: "Discrecional", c: "var(--s2)", v: disc }], yFmt: hf, height: 180, tipTitle: tt });
-  bindSeg("daySeg", v => { S.dailyDim = v; renderDaily(); });
-  bindTips(el);
+  el.innerHTML = strip([`${monthLong(m.key)} · ${m.days} días`, `${wk.length} días entre semana · ${we.length} de fin de semana`,
+      `${reviewRc.length} días en revisión`, `${ds.under} noches bajo el piso de sueño`])
+    + kpiRow([
+      kpiTile(DEF.sleepH, k, kp, pl),
+      { l: "Noches bajo el piso", v: fmtN(ds.under), u: `de ${m.days} noches`, def: `Noches con menos de ${fmtN(floor, 1)} h de sueño registrado.`, c: cmpText(fmtN, ds.under, dsP && dsP.under, pl) },
+      kpiTile(DEF.deep, k, kp, pl), kpiTile(DEF.disc, k, kp, pl), kpiTile(DEF.reviewDays, k, kp, pl),
+    ])
+    + layout([
+      card("Composición de cada día", legendHtml(series.map(s => ({ c: s.c, n: s.n }))) + `<div class="chart" id="dayChart" style="margin-top:10px"></div>`,
+        { toggle: segButtons("daySeg", ["Goal", "Energy", "Domain", "Category", "Device"], dim), unit: "horas", sub: "Cada columna suma 24 h, más el solapamiento registrado si lo hay." }),
+      card("Serie diaria", `<div class="chart" id="dayMetric"></div>`,
+        { toggle: segButtons("dayMetSeg", [["sleep", "Sueño"], ["deep", "Energía profunda"], ["disc", "Consumo discrecional"]], S.dailyMetric), unit: "horas por día" }),
+    ], [
+      railCard("Entre semana · fin de semana", prof.map(x => ({ l: x.v, dot: colorOf("Goal", x.v), v: `${fmtHM(x.a)} <span class="mut">·</span> ${fmtHM(x.b)}` })),
+        { total: ["Total por día", `${fmtHM(prof.reduce((s, x) => s + x.a, 0))} <span class="mut">·</span> ${fmtHM(prof.reduce((s, x) => s + x.b, 0))}`], unit: "lun–vie · sáb–dom" }),
+      railCard("Conciliación", [{ l: "Días normales", v: fmtN(rc.length - reviewRc.length) }, { l: "Días en revisión", v: fmtN(reviewRc.length) },
+        { l: "Ajuste manual", v: fmtHM(k.correction) }, { l: "Fuera de dispositivos", v: fmtH(k.off) }], { total: ["Días del período", fmtN(m.days)] }),
+    ])
+    + attentionCard(att)
+    + detailsBlock([
+      more("Conciliación diaria", recRows.length ? dt({ cols: cols(["Fecha", "Original", "Corregido", "Ajuste", "Fuera de dispositivos", "Estado"], [1, 2, 3, 4]), rows: recRows,
+        total: ["Total", fmtHM(k.original), fmtHM(k.corrected), k.correction ? "+" + fmtHM(k.correction) : "—", fmtHM(rc.reduce((a, r) => a + r[5], 0)), ""] }) : `<div class="empty">Sin conciliación diaria para este período.</div>`, `${rc.length} días`),
+      more("Entre semana y fin de semana por objetivo", dt({ cols: cols(["Objetivo", "Lun–Vie", "Sáb–Dom", "Diferencia fin de semana"], [1, 2, 3]),
+        rows: prof.map(x => [`<i class="sw" style="background:${colorOf("Goal", x.v)}"></i> ${esc(x.v)}`, fmtHM(x.a), fmtHM(x.b), sgn(x.b - x.a, fmtHM)]) }), "min por día"),
+    ]);
+  const tt = i => `${fmtDate(dateOf(m, days[i]))} (${DOW[dow(m, days[i])]})`;
+  stackedColumns(document.getElementById("dayChart"), { labels: days.map(String), series, yMax: 1440, tickStep: 240, yFmt: v => fmtN(v / 60) + "h", tipTitle: tt });
+  lineChart(document.getElementById("dayMetric"), { labels: days.map(String), series: [{ n: met[0], c: "var(--accent)", v: met[1] }], refs: met[2], yFmt: v => fmtN(v, 1) + "h", tipTitle: tt });
+  bindSeg("daySeg", v => { S.dailyDim = v; render(); });
+  bindSeg("dayMetSeg", v => { S.dailyMetric = v; render(); });
 }
 
 /* --------------------------------------------------------------- compare */
-function renderCompare() {
-  const el = document.getElementById("tab-compare");
+function ensureCompare() {
   const cur = BY_KEY[S.month];
   if (!S.cmpB || !BY_KEY[S.cmpB]) S.cmpB = cur.key;
   if (!S.cmpA || !BY_KEY[S.cmpA]) S.cmpA = (prevOf(BY_KEY[S.cmpB]) || BY_KEY[S.cmpB]).key;
-  const A = BY_KEY[S.cmpA], B = BY_KEY[S.cmpB], dim = S.cmpDim;
-  const ta = agg(A.rows, dim), tb = agg(B.rows, dim), TA = sum(A.rows), TB = sum(B.rows);
+}
+function renderCompare(el) {
+  ensureCompare();
+  const A = BY_KEY[S.cmpA], Bm = BY_KEY[S.cmpB], dim = S.cmpDim;
+  const ta = agg(A.rows, dim), tb = agg(Bm.rows, dim), TA = sum(A.rows), TB = sum(Bm.rows);
   const keys = [...new Set([...Object.keys(ta), ...Object.keys(tb)])];
   const rows = keys.map(k => {
-    const a = (ta[k] || 0) / A.days, b = (tb[k] || 0) / B.days;
+    const a = (ta[k] || 0) / A.days, b = (tb[k] || 0) / Bm.days;
     return { k, a, b, d: b - a, sa: (ta[k] || 0) / TA * 100, sb: (tb[k] || 0) / TB * 100 };
   }).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-  const top = rows.slice(0, 20);
-  const goodDir = k => dim === "Goal" ? ({ Investment: 1, Consumption: -1 }[k] || 0) : 0;
-
+  const kA = kpis(A), kB = kpis(Bm), la = monthShort(A.key), lb = monthShort(Bm.key);
+  const goalA = agg(A.rows, "Goal"), goalB = agg(Bm.rows, "Goal");
+  const att = [];
+  const dInv = ((goalB.Investment || 0) / Bm.days) - ((goalA.Investment || 0) / A.days);
+  const dCon = ((goalB.Consumption || 0) / Bm.days) - ((goalA.Consumption || 0) / A.days);
+  if (dInv < -10) att.push({ tag: "Objetivo", title: `Inversión baja ${fmtHM(-dInv)} por día`, text: `De ${la} a ${lb}.` });
+  if (dCon > 10) att.push({ tag: "Objetivo", title: `Consumo sube ${fmtHM(dCon)} por día`, text: `De ${la} a ${lb}.` });
+  if (A.key === Bm.key) att.push({ tag: "Filtros", title: "Los dos meses son el mismo", text: "Elige meses distintos en Filtros para ver cambios." });
   const allK = MONTHS.map(kpis);
-  const kpiRows = [{ n: "Capacidad (h)", f: x => fmtN(x.capacity / 60) }, { n: "Único registrado (h)", f: x => fmtN(x.unique / 60, 1) },
-    { n: "Off-Device (h)", f: x => fmtN(x.off / 60, 1) },
+  const kpiRows = [{ n: "Capacidad (h)", f: x => fmtN(x.capacity / 60) }, { n: "Registrado sin duplicados (h)", f: x => fmtN(x.unique / 60, 1) },
+    { n: "Fuera de dispositivos (h)", f: x => fmtN(x.off / 60, 1) },
     ...KPI_DEFS.map(d => ({ n: d.n, f: x => d.f(x[d.k]) })),
-    { n: "Inversión (min/día)", f: x => fmtHM(x.inv) }, { n: "Mantenimiento (min/día)", f: x => fmtHM(x.mai) },
-    { n: "Consumo (min/día)", f: x => fmtHM(x.con) }, { n: "Recuperación (min/día)", f: x => fmtHM(x.recovery) },
-    { n: "Lectura/journaling (min/día)", f: x => fmtHM(x.reading) }];
-  const monthOpts = sel => MONTHS.map(m => `<option value="${m.key}" ${m.key === sel ? "selected" : ""}>${esc(monthLong(m.key))}</option>`).join("");
+    { n: "Inversión (por día)", f: x => fmtHM(x.inv) }, { n: "Mantenimiento (por día)", f: x => fmtHM(x.mai) },
+    { n: "Consumo (por día)", f: x => fmtHM(x.con) }, { n: "Recuperación (por día)", f: x => fmtHM(x.recovery) },
+    { n: "Lectura y journaling (por día)", f: x => fmtHM(x.reading) }];
 
-  el.innerHTML = `
-    <div class="card"><h2>Matriz de KPIs por mes</h2><p class="hint">Todos los meses del sistema actual (Final conciliado)</p>
-      ${table(["KPI", ...MONTHS.map(m => monthShort(m.key) + (m.full_month ? "" : "*"))], kpiRows.map(r => [esc(r.n), ...allK.map(r.f)]), MONTHS.map((_, i) => i + 1))}
-      ${MONTHS.some(m => !m.full_month) ? `<div class="note">* mes interino / parcial</div>` : ""}</div>
-    <div class="section-title">Comparativo entre dos meses</div>
-    <div class="filters"><label>Mes A <select id="cmpA">${monthOpts(S.cmpA)}</select></label>
-      <label>Mes B <select id="cmpB">${monthOpts(S.cmpB)}</select></label>
-      ${segButtons("cmpSeg", ["Goal", "Energy", "Domain", "Category", "Subcategory", "Device", "Activity"], dim)}</div>
-    <div class="grid g2">
-      <div class="card"><h2>Mayores cambios: ${esc(LABEL_ES[dim])}</h2><p class="hint">Δ min/día de ${esc(monthShort(A.key))} a ${esc(monthShort(B.key))} (normalizado por días del mes) · top 20 por magnitud</p>
-        ${divBars(top.map(r => { const g = goodDir(r.k); return { n: r.k, v: r.d, label: sgn(r.d, fmtHM), cls: g ? (r.d * g > 0 ? "up-good" : "up-bad") : "",
-          tip: tipRows(r.k, [{ n: monthShort(A.key), v: fmtHM(r.a) + "/d" }, { n: monthShort(B.key), v: fmtHM(r.b) + "/d" }, { n: "Δ", v: sgn(r.d, fmtHM) }, { n: "Δ participación", v: sgn(r.sb - r.sa, v => fmtN(v, 1) + " pp") }]) }; }))}</div>
-      <div class="card"><h2>Detalle</h2><p class="hint">min/día y participación de cada mes</p>
-        ${table([LABEL_ES[dim], monthShort(A.key), monthShort(B.key), "Δ/día", "Part. A", "Part. B", "Δ pp"],
-          rows.map(r => [esc(r.k), fmtHM(r.a), fmtHM(r.b), sgn(r.d, fmtHM), fmtPct(r.sa), fmtPct(r.sb), sgn(r.sb - r.sa, v => fmtN(v, 1))]), [1, 2, 3, 4, 5, 6])}</div>
-    </div>`;
-  document.getElementById("cmpA").addEventListener("change", e => { S.cmpA = e.target.value; renderCompare(); });
-  document.getElementById("cmpB").addEventListener("change", e => { S.cmpB = e.target.value; renderCompare(); });
-  bindSeg("cmpSeg", v => { S.cmpDim = v; renderCompare(); });
-  bindTips(el);
+  el.innerHTML = strip([`Mes A: ${esc(monthLong(A.key))}`, `Mes B: ${esc(monthLong(Bm.key))}`, "Valores normalizados por día", "Cambia los meses en Filtros"])
+    + kpiRow(["coverage", "invRatio", "sleepH", "disc", "deep"].map(x => kpiTile(DEF[x], kB, kA, la)))
+    + layout([
+      card(`Mayores cambios por ${LABEL_ES[dim].toLowerCase()}`, divBars(rows.slice(0, 15).map(r => ({ n: r.k, v: r.d, label: sgn(r.d, fmtHM),
+          tip: tipRows(r.k, [{ n: la, v: fmtHM(r.a) + "/d" }, { n: lb, v: fmtHM(r.b) + "/d" }, { n: "Cambio", v: sgn(r.d, fmtHM) }, { n: "Cambio participación", v: sgn(r.sb - r.sa, v => fmtN(v, 1) + " pp") }]) }))),
+        { toggle: segButtons("cmpSeg", ["Goal", "Energy", "Domain", "Category", "Subcategory", "Device", "Activity"], dim), unit: "cambio por día", sub: `De ${la} a ${lb}; top 15 por magnitud. Gris = disminuye.` }),
+    ], [
+      railCard("Universo de tiempo", [{ l: "Registrado sin duplicados", v: `${fmtH(kA.unique)} <span class="mut">→</span> ${fmtH(kB.unique)}` },
+        { l: "Fuera de dispositivos", v: `${fmtH(kA.off)} <span class="mut">→</span> ${fmtH(kB.off)}` }],
+        { total: ["Capacidad", `${fmtH(kA.capacity)} <span class="mut">→</span> ${fmtH(kB.capacity)}`], unit: `${la} → ${lb}` }),
+      railCard("Objetivo por día", FIXED_ORDER.Goal.map(g => ({ l: g, dot: colorOf("Goal", g), v: `${fmtHM((goalA[g] || 0) / A.days)} <span class="mut">→</span> ${fmtHM((goalB[g] || 0) / Bm.days)}` })),
+        { total: ["Total", `${fmtHM(TA / A.days)} <span class="mut">→</span> ${fmtHM(TB / Bm.days)}`], unit: `${la} → ${lb}` }),
+    ])
+    + attentionCard(att)
+    + detailsBlock([
+      more(`Detalle por ${LABEL_ES[dim].toLowerCase()}`, dt({ cols: cols([LABEL_ES[dim], `${la} por día`, `${lb} por día`, "Cambio/día", `Part. ${la}`, `Part. ${lb}`, "Cambio pp"], [1, 2, 3, 4, 5, 6]),
+        rows: rows.map(r => [esc(r.k), fmtHM(r.a), fmtHM(r.b), sgn(r.d, fmtHM), fmtPct(r.sa), fmtPct(r.sb), sgn(r.sb - r.sa, v => fmtN(v, 1))]),
+        total: ["Total", fmtHM(TA / A.days), fmtHM(TB / Bm.days), sgn(TB / Bm.days - TA / A.days, fmtHM), "100%", "100%", ""] }), `${rows.length} filas`),
+      more("Matriz de indicadores por mes", dt({ cols: cols(["Indicador", ...MONTHS.map(m => monthShort(m.key) + (m.full_month ? "" : "*"))], MONTHS.map((_, i) => i + 1)),
+        rows: kpiRows.map(r => [esc(r.n), ...allK.map(r.f)]), page: 30 }) + (MONTHS.some(m => !m.full_month) ? `<div class="note">* mes provisional o parcial</div>` : ""), `${MONTHS.length} meses`),
+    ]);
+  bindSeg("cmpSeg", v => { S.cmpDim = v; render(); });
 }
 
 /* ---------------------------------------------------------------- budget */
 const B = D.budget;
 const dnum = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
 const dstr = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const TODAY = new Date().toISOString().slice(0, 10);
+const CUR_PHASE = B && B.phases.length ? (B.phases.find(p => TODAY >= p.start && TODAY <= p.end) || B.phases[0]).phase : null;
 function phaseDays(start, end) {
   const out = {}; if (!B) return out;
   B.phases.forEach(p => { const a = Math.max(dnum(start), dnum(p.start)), b = Math.min(dnum(end), dnum(p.end)); if (b >= a) out[p.phase] = b - a + 1; });
@@ -842,24 +1061,18 @@ function budgetLines(pd) {
   return { lines, leafTot };
 }
 const ASSESS = (goal, varPerDay) => {
-  if (Math.abs(varPerDay) < 5) return ["En línea", "neutral"];
-  if (goal === "Investment") return varPerDay > 0 ? ["Favorable", "up-good"] : ["Desfavorable", "up-bad"];
-  if (goal === "Consumption") return varPerDay < 0 ? ["Favorable", "up-good"] : ["Desfavorable", "up-bad"];
-  return ["No se juzga", "neutral"];
+  if (Math.abs(varPerDay) < 5) return "En línea";
+  if (goal === "Investment") return varPerDay > 0 ? "Favorable" : "Desfavorable";
+  if (goal === "Consumption") return varPerDay < 0 ? "Favorable" : "Desfavorable";
+  return "No se juzga";
 };
-function renderBudget() {
-  const el = document.getElementById("tab-budget");
-  if (!B) { el.innerHTML = `<div class="card"><div class="empty">No hay snapshot de presupuesto en output/Reference/Budget.</div></div>`; return; }
-  const m = BY_KEY[S.month];
+/* All Actual-vs-Budget figures for a month (same method as before; presentation only). */
+function budgetModel(m) {
+  if (!B || !B.phases.length) return null;
+  if (!S.budgetPhase) S.budgetPhase = CUR_PHASE;
   const hz = B.horizon || {};
   const covStart = dstr(Math.max(dnum(m.start), dnum(hz.start || m.start))), covEnd = dstr(Math.min(dnum(m.end), dnum(hz.end || m.end)));
   const covered = dnum(covEnd) >= dnum(covStart) ? dnum(covEnd) - dnum(covStart) + 1 : 0;
-  const today = new Date().toISOString().slice(0, 10);
-  const curPhase = (B.phases.find(p => today >= p.start && today <= p.end) || B.phases[0]).phase;
-  if (!S.budgetPhase) S.budgetPhase = curPhase;
-  const official = m.official_budget;
-
-  // Comparison basis.
   let pd, actualRows, aDays, bDays, mode;
   if (covered > 0) {
     pd = phaseDays(covStart, covEnd); aDays = bDays = covered; mode = "covered";
@@ -872,8 +1085,7 @@ function renderBudget() {
   const act = {};
   actualRows.forEach(r => { const k = leafKey(r.Device, r.Category, r.Subcategory); act[k] = act[k] || { Device: r.Device, Category: r.Category, Subcategory: r.Subcategory, Goal: r.Goal, min: 0 }; act[k].min += r.min; });
   const leaves = [...new Set([...Object.keys(bl), ...Object.keys(act)])].map(k => {
-    const b = bl[k], a = act[k];
-    const base = b || a;
+    const b = bl[k], a = act[k], base = b || a;
     const ad = (a ? a.min : 0) / aDays, bd = (b ? b.min : 0) / bDays;
     const status = b && a ? "Comparado" : b ? "No registrado" : "Sin presupuesto";
     return { k, Device: base.Device, Category: base.Category, Subcategory: base.Subcategory, Goal: (b || a).Goal, ad, bd, v: ad - bd, status };
@@ -894,134 +1106,251 @@ function renderBudget() {
   const sleepB = leaves.filter(l => l.Subcategory === "Sleep").reduce((s, l) => s + l.bd, 0) / 60;
   const P = B.parameters || {};
   const pick = (name, def) => (P[name] && (P[name][S.budgetPhase] ?? Object.values(P[name])[0])) ?? def;
-  const sleepFloor = pick("sleep_floor_h_per_night", 7.5), dlFloor = pick("digital_leisure_floor_min_per_day", 60);
-  const dl = lineRows.find(r => /ocio digital/i.test(r.k));
   const gA = Object.fromEntries(goals.map(g => [g.k, g])), invR = x => { const i = (gA.Investment || {})[x] || 0, mm = (gA.Maintenance || {})[x] || 0, c = (gA.Consumption || {})[x] || 0; return i / ((i + mm + c) || 1) * 100; };
-  const notRec = leaves.filter(l => l.status === "No registrado").sort((a, b) => b.bd - a.bd);
-  const unb = leaves.filter(l => l.status === "Sin presupuesto").sort((a, b) => b.ad - a.ad);
-  const topDev = leaves.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 15);
-
-  // Phase timeline + phase composition.
-  const hzDays = dnum(hz.end) - dnum(hz.start) + 1;
+  return { hz, covStart, covEnd, covered, mode, goals, cats, lineRows, sleepA, sleepB,
+    sleepFloor: pick("sleep_floor_h_per_night", 7.5), dlFloor: pick("digital_leisure_floor_min_per_day", 60),
+    dl: lineRows.find(r => /ocio digital/i.test(r.k)), invA: invR("ad"), invB: invR("bd"),
+    notRec: leaves.filter(l => l.status === "No registrado").sort((a, b) => b.bd - a.bd),
+    unb: leaves.filter(l => l.status === "Sin presupuesto").sort((a, b) => b.ad - a.ad),
+    topDev: leaves.slice().sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 15) };
+}
+function renderBudget(el) {
+  if (!B || !B.phases.length) { el.innerHTML = strip(["Sin presupuesto importado"]) + `<div style="margin-top:20px">${emptyPage("No hay un presupuesto de tiempo aprobado. Importa uno para ver Real vs Presupuesto.")}</div>`; return; }
+  const m = BY_KEY[S.month], bm = budgetModel(m), hz = bm.hz;
+  const official = m.official_budget;
   const phaseLeafRows = B.leaf.filter(r => r[6] === S.budgetPhase);
   const phGoal = {}; phaseLeafRows.forEach(r => phGoal[r[5]] = (phGoal[r[5]] || 0) + r[7]);
   const phLines = {}; B.lines.filter(r => r[7] === S.budgetPhase).forEach(r => { phLines[r[0]] = phLines[r[0]] || { h: 0, cls: r[1] }; phLines[r[0]].h += r[8]; });
-  const lineBars = Object.entries(phLines).sort((a, b) => b[1].h - a[1].h).filter(e => e[1].h > 0).map(([n, o]) => ({ n, v: o.h, c: "var(--s1)", label: `${fmtN(o.h, 2)} h/sem · ${fmtHM(o.h * 60 / 7)}/d · ${esc(o.cls)}` }));
+  const lineRank = Object.entries(phLines).sort((a, b) => b[1].h - a[1].h).filter(e => e[1].h > 0).map(([n, o]) => ({ n, v: o.h, label: `${fmtN(o.h, 1)} h <span class="mut">${fmtHM(o.h * 60 / 7)}/d</span>`,
+    tip: tipRows(n, [{ n: "Horas por semana", v: fmtN(o.h, 2) }, { n: "Por día", v: fmtHM(o.h * 60 / 7) }, { n: "Clase", v: o.cls }]) }));
+  const varTip = r => tipRows(r.k, [{ n: "Real", v: fmtHM(r.ad) + "/d" }, { n: "Presupuesto", v: fmtHM(r.bd) + "/d" }, { n: "Varianza", v: sgn(r.v, fmtHM) }]);
+  const basis = bm.mode === "covered"
+    ? `Comparación sobre ${bm.covered} día(s) cubiertos por el presupuesto (${fmtDate(bm.covStart)} – ${fmtDate(bm.covEnd)}).`
+    : `${monthLong(m.key)} está fuera del horizonte del presupuesto: comparación de referencia contra ${S.budgetPhase}, no es una varianza oficial.`;
+  const att = [];
+  if (bm.sleepA < bm.sleepFloor) att.push({ tag: "Sueño", level: "warn", title: `Sueño bajo el piso: ${fmtN(bm.sleepA, 2)} h por noche`, text: `Piso ${fmtN(bm.sleepFloor, 1)} h · presupuesto ${fmtN(bm.sleepB, 2)} h.` });
+  if (bm.dl && bm.dl.ad < bm.dlFloor) att.push({ tag: "Ocio digital", level: "warn", title: `Ocio digital bajo el piso: ${fmtHM(bm.dl.ad)} por día`, text: `El piso es ${fmtN(bm.dlFloor)} min por día.` });
+  bm.notRec.forEach(l => att.push({ tag: "Captura", level: bm.mode === "covered" ? "warn" : "", title: `${l.Category} › ${l.Subcategory}`, text: `${fmtHM(l.bd)}/d presupuestado sin registro (${l.Device}). Es una alerta de captura, no un ahorro.` }));
+  if (bm.mode !== "covered") att.unshift({ tag: "Horizonte", title: "Mes fuera del horizonte del presupuesto", text: `El presupuesto cubre ${fmtDate(hz.start)} – ${fmtDate(hz.end)}.` });
+  const goalsRail = FIXED_ORDER.Goal.map(g => bm.goals.find(x => x.k === g)).filter(Boolean);
 
-  const cmpRow = (r, goal) => { const [lab, cls] = ASSESS(goal ?? r.k, r.v); return [esc(r.k), fmtHM(r.ad), fmtHM(r.bd), `<span class="${cls}">${sgn(r.v, fmtHM)}</span>`, `<span class="${cls}">${lab}</span>`]; };
-  const basis = mode === "covered"
-    ? `Comparación oficial-equivalente sobre ${covered} día(s) cubiertos por el presupuesto (${covStart} → ${covEnd}). Valores en min/día.`
-    : `${esc(monthLong(m.key))} no está cubierto por el presupuesto (horizonte ${esc(hz.start)} → ${esc(hz.end)}). Se muestra una <strong>comparación de referencia</strong>: real del mes (min/día) vs ${esc(S.budgetPhase)} (min/día). No es una varianza oficial.`;
-
-  el.innerHTML = `
-    <div class="card"><div class="card-head"><div><h2>Presupuesto de tiempo ${esc(B.version)}</h2>
-      <p class="hint">Snapshot importado ${esc((B.imported_at || "").slice(0, 10))} · ${B.leaf.length} hojas×fase · horizonte ${esc(hz.start)} → ${esc(hz.end)} · 168 h/semana por fase</p></div>
-      <label class="sub">Fase <select id="phaseSel">${B.phases.map(p => `<option ${p.phase === S.budgetPhase ? "selected" : ""}>${esc(p.phase)}</option>`).join("")}</select></label></div>
-      <div class="phase-bar">${B.phases.map((p, i) => `<div class="${p.phase === curPhase ? "cur" : ""}" style="flex:${dnum(p.end) - dnum(p.start) + 1};background:var(${SLOTS[[0, 6, 2, 5, 1][i % 5]]})" ${attrTip(tipRows(p.phase, [{ n: "Inicio", v: p.start }, { n: "Fin", v: p.end }, { n: "Días", v: String(dnum(p.end) - dnum(p.start) + 1) }]))}>${esc(p.phase)}</div>`).join("")}</div>
-      <div class="note">Fase vigente hoy (${today}): <strong>${esc(curPhase)}</strong> (borde oscuro). Horizonte: ${hzDays} días.</div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Composición de ${esc(S.budgetPhase)} por objetivo</h2><p class="hint">Horas por semana presupuestadas</p>
-        ${stack100("Objetivo (Goal)", "Goal", phGoal, 168)}
-        ${table(["Objetivo", "h/semana", "min/día", "Part."], FIXED_ORDER.Goal.filter(g => phGoal[g]).map(g => [esc(g), fmtN(phGoal[g], 2), fmtHM(phGoal[g] * 60 / 7), fmtPct(phGoal[g] / 168 * 100)]), [1, 2, 3])}</div>
-      <div class="card"><h2>Líneas presupuestarias de ${esc(S.budgetPhase)}</h2><p class="hint">h/semana · min/día · clase</p>${hbars(lineBars)}</div>
-    </div>
-    <div class="section-title">Real vs presupuesto — ${esc(monthLong(m.key))}</div>
-    <div class="card"><p class="hint" style="margin:0">${basis}</p></div>
-    <div class="tiles" style="margin-top:12px">
-      <div class="tile"><div class="k">Sueño h/noche (real vs ppto)</div><div class="v">${fmtN(sleepA, 2)} h</div><div class="d">Ppto ${fmtN(sleepB, 2)} h · piso ${fmtN(sleepFloor, 1)} h · <span class="${sleepA >= sleepFloor ? "up-good" : "up-bad"}">${sleepA >= sleepFloor ? "✓ sobre el piso" : "! bajo el piso"}</span></div></div>
-      <div class="tile"><div class="k">Ratio de inversión</div><div class="v">${fmtPct(invR("ad"))}</div><div class="d">Ppto ${fmtPct(invR("bd"))}</div></div>
-      <div class="tile"><div class="k">Ocio digital (min/día)</div><div class="v">${dl ? fmtHM(dl.ad) : "—"}</div><div class="d">Ppto ${dl ? fmtHM(dl.bd) : "—"} · piso ${fmtN(dlFloor)} min</div></div>
-      <div class="tile"><div class="k">Hojas no registradas</div><div class="v">${notRec.length}</div><div class="d">${fmtHM(notRec.reduce((s, l) => s + l.bd, 0))}/d presupuestado sin evidencia — alerta de captura, no ahorro</div></div>
-      <div class="tile"><div class="k">Hojas sin presupuesto</div><div class="v">${unb.length}</div><div class="d">${fmtHM(unb.reduce((s, l) => s + l.ad, 0))}/d de tiempo real</div></div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Por objetivo</h2><p class="hint">Más Inversión y menos Consumo = favorable; Mantenimiento no se juzga (salvo sueño vs piso)</p>
-        ${table(["Objetivo", "Real/día", "Ppto/día", "Varianza", "Evaluación"], goals.map(g => cmpRow(g)), [1, 2, 3])}
-        <div style="margin-top:14px">${divBars(goals.map(g => ({ n: g.k, v: g.v, label: sgn(g.v, fmtHM) })))}</div></div>
-      <div class="card"><h2>Por categoría</h2><p class="hint">Varianza = Real − Presupuesto (min/día)</p>${divBars(cats.map(c => ({ n: c.k, v: c.v, label: sgn(c.v, fmtHM),
-        tip: tipRows(c.k, [{ n: "Real", v: fmtHM(c.ad) + "/d" }, { n: "Presupuesto", v: fmtHM(c.bd) + "/d" }, { n: "Varianza", v: sgn(c.v, fmtHM) }]) })))}</div>
-    </div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Por línea presupuestaria</h2><p class="hint">El real de una hoja compartida se reparte según el peso de cada línea en el presupuesto</p>
-        ${table(["Línea", "Clase", "Real/día", "Ppto/día", "Varianza"], lineRows.map(r => [esc(r.k), esc(r.cls), fmtHM(r.ad), fmtHM(r.bd), sgn(r.v, fmtHM)]), [2, 3, 4])}</div>
-      <div class="card"><h2>Top 15 desviaciones (hoja)</h2><p class="hint">Dispositivo › Categoría › Subcategoría</p>
-        ${table(["Hoja", "Objetivo", "Real/día", "Ppto/día", "Varianza", "Estado"], topDev.map(l => [esc(`${l.Device} › ${l.Category} › ${l.Subcategory}`), esc(l.Goal), fmtHM(l.ad), fmtHM(l.bd), sgn(l.v, fmtHM),
-          l.status === "No registrado" ? `<span class="up-bad">! ${l.status}</span>` : esc(l.status)]), [2, 3, 4])}</div>
-    </div>
-    ${official ? `<div class="section-title">Salidas oficiales de budget_variance_analysis.py</div>
-      <div class="grid g2">${Object.entries(official).map(([n, t]) => `<div class="card"><h2>${esc(n.replace(/_/g, " "))}</h2>${table(t.headers, t.rows.map(r => r.map(esc)))}</div>`).join("")}</div>` : ""}
-    ${H && H.baseline.length ? `<div class="section-title">Línea base histórica (Annual J)</div>
-      <div class="card">${table(["Línea", "Etiqueta", "Tipo", "Mediana base", "P25", "P75", "Actual sep 26", "Rango sugerido", "Confianza"],
-        H.baseline.map(b => [esc(b.budget_line), esc(b.label), esc(b.protection_or_flexibility), fmtHM(+b.baseline_median_min_per_day), fmtHM(+b.baseline_p25_min_per_day), fmtHM(+b.baseline_p75_min_per_day), fmtHM(+b.current_2026_09_min_per_day),
-          b.suggested_low_min_per_day ? `${fmtHM(+b.suggested_low_min_per_day)} – ${fmtHM(+b.suggested_high_min_per_day)}` : "—", esc(b.confidence)]), [3, 4, 5, 6])}</div>` : ""}`;
-  document.getElementById("phaseSel").addEventListener("change", e => { S.budgetPhase = e.target.value; renderBudget(); });
-  bindTips(el);
+  el.innerHTML = strip([`Presupuesto ${esc(B.version)}`, `Horizonte ${fmtDate(hz.start)} – ${fmtDate(hz.end)}`, `Fase vigente: ${esc(CUR_PHASE)}`,
+      bm.mode === "covered" ? `${bm.covered} días comparables` : "Comparación de referencia", `${bm.notRec.length} partidas sin registro`])
+    + kpiRow([
+      { l: "Sueño por noche", v: fmtN(bm.sleepA, 2) + " h", u: "real del período", def: "Sueño real promedio por noche frente al presupuesto y al piso mínimo.", c: `Ppto ${fmtN(bm.sleepB, 2)} h <span class="mut">· piso ${fmtN(bm.sleepFloor, 1)} h</span>` },
+      { l: "Ratio de inversión", v: fmtPct(bm.invA), u: "del tiempo clasificado", def: "Inversión ÷ (Inversión + Mantenimiento + Consumo), real frente a presupuesto.", c: `Ppto ${fmtPct(bm.invB)} <span class="mut">· ${sgn(bm.invA - bm.invB, v => fmtN(v, 1) + " pp")}</span>` },
+      { l: "Ocio digital", v: bm.dl ? fmtHM(bm.dl.ad) : "—", u: "por día", def: "Línea residual de ocio digital; tiene un piso mínimo protegido.", c: `Ppto ${bm.dl ? fmtHM(bm.dl.bd) : "—"} <span class="mut">· piso ${fmtN(bm.dlFloor)} min</span>` },
+      { l: "Partidas sin registro", v: fmtN(bm.notRec.length), u: "presupuestadas sin evidencia", def: "Partidas con presupuesto y sin ningún minuto real. Son alertas de captura, nunca ahorros.", c: `${fmtHM(bm.notRec.reduce((s, l) => s + l.bd, 0))}/d <span class="mut">presupuestado</span>` },
+      { l: "Partidas sin presupuesto", v: fmtN(bm.unb.length), u: "con tiempo real", def: "Partidas con tiempo real que no tienen presupuesto asignado.", c: `${fmtHM(bm.unb.reduce((s, l) => s + l.ad, 0))}/d <span class="mut">de tiempo real</span>` },
+    ])
+    + layout([
+      card("Fases del presupuesto", `<div class="phase-bar">${B.phases.map(p => `<div class="${p.phase === CUR_PHASE ? "cur" : ""} ${p.phase === S.budgetPhase ? "sel" : ""}" style="flex:${dnum(p.end) - dnum(p.start) + 1}" ${attrTip(tipRows(p.phase, [{ n: "Inicio", v: fmtDate(p.start) }, { n: "Fin", v: fmtDate(p.end) }, { n: "Días", v: String(dnum(p.end) - dnum(p.start) + 1) }]))}>${esc(p.phase)}</div>`).join("")}</div>
+        <div class="note">Fase vigente hoy: ${esc(CUR_PHASE)} (en color). ${S.budgetPhase !== CUR_PHASE ? `Fase seleccionada en Filtros: ${esc(S.budgetPhase)}.` : ""}</div>`, { unit: `${dnum(hz.end) - dnum(hz.start) + 1} días` }),
+      card("Real vs presupuesto por objetivo", divBars(goalsRail.map(g => ({ n: g.k, v: g.v, label: `${sgn(g.v, fmtHM)} <span class="mut">${ASSESS(g.k, g.v)}</span>`, tip: varTip(g) }))),
+        { unit: "varianza por día", sub: `${basis} Más inversión y menos consumo es favorable; mantenimiento no se juzga.` }),
+      card("Varianza por categoría", divBars(bm.cats.map(c => ({ n: c.k, v: c.v, label: sgn(c.v, fmtHM), tip: varTip(c) }))), { unit: "real − presupuesto, por día" }),
+    ], [
+      railCard("Por objetivo", goalsRail.map(g => ({ l: g.k, dot: colorOf("Goal", g.k), v: `${fmtHM(g.ad)} <span class="mut">/ ${fmtHM(g.bd)}</span>` })),
+        { total: ["Total", `${fmtHM(goalsRail.reduce((s, g) => s + g.ad, 0))} <span class="mut">/ ${fmtHM(goalsRail.reduce((s, g) => s + g.bd, 0))}</span>`], unit: "real / ppto por día" }),
+      railCard(`Composición de ${S.budgetPhase}`, FIXED_ORDER.Goal.filter(g => phGoal[g]).map(g => ({ l: g, dot: colorOf("Goal", g), v: `${fmtN(phGoal[g], 1)} h <span class="mut">${fmtPct(phGoal[g] / 168 * 100, 0)}</span>` })),
+        { total: ["Semana", `${fmtN(FIXED_ORDER.Goal.reduce((s, g) => s + (phGoal[g] || 0), 0), 1)} h`], unit: "h por semana" }),
+    ])
+    + attentionCard(att)
+    + detailsBlock([
+      more(`Líneas presupuestarias de ${S.budgetPhase}`, ranking(lineRank), "h por semana"),
+      more("Real vs presupuesto por línea", dt({ cols: cols(["Línea", "Clase", "Real/día", "Ppto/día", "Varianza"], [2, 3, 4]),
+        rows: bm.lineRows.map(r => [esc(r.k), esc(r.cls), fmtHM(r.ad), fmtHM(r.bd), sgn(r.v, fmtHM)]),
+        total: ["Total", "", fmtHM(bm.lineRows.reduce((s, r) => s + r.ad, 0)), fmtHM(bm.lineRows.reduce((s, r) => s + r.bd, 0)), sgn(bm.lineRows.reduce((s, r) => s + r.v, 0), fmtHM)] }), `${bm.lineRows.length} líneas`),
+      more("Mayores desviaciones por partida", dt({ cols: cols(["Partida", "Objetivo", "Real/día", "Ppto/día", "Varianza", "Estado"], [2, 3, 4]),
+        rows: bm.topDev.map(l => [esc(`${l.Device} › ${l.Category} › ${l.Subcategory}`), esc(l.Goal), fmtHM(l.ad), fmtHM(l.bd), sgn(l.v, fmtHM),
+          l.status === "No registrado" ? `<span class="st">${dot(bm.mode === "covered" ? "warn" : "")}No registrado</span>` : esc(l.status)]) }), "top 15"),
+      more(`Composición de ${S.budgetPhase} por objetivo`, stack100("", "Goal", phGoal, 168) + dt({ cols: cols(["Objetivo", "h por semana", "Por día", "Participación"], [1, 2, 3]),
+        rows: FIXED_ORDER.Goal.filter(g => phGoal[g]).map(g => [esc(g), fmtN(phGoal[g], 2), fmtHM(phGoal[g] * 60 / 7), fmtPct(phGoal[g] / 168 * 100)]), total: ["Total", fmtN(168, 2), fmtHM(1440), "100%"] })),
+      official ? more("Resultados oficiales del análisis de varianza", Object.entries(official).map(([n, t]) => `<div><h4>${esc(n.replace(/^Budget_/, "").replace(/_/g, " "))}</h4>${dt({ cols: cols(t.headers), rows: t.rows.map(r => r.map(esc)) })}</div>`).join(""), `${Object.keys(official).length} tablas`) : "",
+      H && H.baseline.length ? more("Línea base histórica", dt({ cols: cols(["Línea", "Etiqueta", "Tipo", "Mediana", "P25", "P75", "Actual sep 26", "Rango sugerido", "Confianza"], [3, 4, 5, 6]),
+        rows: H.baseline.map(b => [esc(b.budget_line), esc(b.label), esc(b.protection_or_flexibility), fmtHM(+b.baseline_median_min_per_day), fmtHM(+b.baseline_p25_min_per_day), fmtHM(+b.baseline_p75_min_per_day), fmtHM(+b.current_2026_09_min_per_day),
+          b.suggested_low_min_per_day ? `${fmtHM(+b.suggested_low_min_per_day)} – ${fmtHM(+b.suggested_high_min_per_day)}` : "—", esc(b.confidence)]) }), "min por día") : "",
+      more("Método", `<p class="note" style="margin:0">Presupuesto versionado, importado el ${fmtDate((B.imported_at || "").slice(0, 10))}, con ${B.leaf.length} partidas por fase y 168 h por semana en cada fase. Varianza = Real − Presupuesto en minutos por día. Más inversión y menos consumo es favorable; mantenimiento no se juzga, salvo el sueño frente a su piso. El real de una partida compartida entre líneas se reparte según el peso de cada línea en el presupuesto. ${esc(basis)}</p>`),
+    ]);
 }
 
 /* --------------------------------------------------------------- quality */
-function renderQuality() {
-  const el = document.getElementById("tab-quality");
-  const m = BY_KEY[S.month];
+function qualityStats(x) {
+  const al = agg(x.rows, "Allocation_Type"), t = sum(x.rows) || 1;
+  return { obs: (al.Observed || 0) / t * 100, applied: (x.corrections || []).filter(c => c.Status === "APPLIED").length, offPct: sum(x.rows, r => r.Device === "Off-Device") / t * 100 };
+}
+function renderQuality(el) {
+  const m = BY_KEY[S.month], p = prevOf(m), k = kpis(m), kp = p ? kpis(p) : null, pl = p ? monthShort(p.key) : "";
+  const q = qualityStats(m), qp = p ? qualityStats(p) : null;
   const alloc = agg(m.rows, "Allocation_Type"), src = agg(m.rows, "Source"), map = agg(m.rows, "Taxonomy_Mapping");
   const total = sum(m.rows);
-  const monthRows = MONTHS.map(x => {
-    const k = kpis(x), al = agg(x.rows, "Allocation_Type"), t = sum(x.rows);
-    const obs = (al.Observed || 0) / t * 100;
-    const corr = (x.corrections || []).filter(c => c.Status === "APPLIED").length;
-    return [esc(monthLong(x.key)) + (x.full_month ? "" : " *"), statusBadge(x.status), esc(x.validator || "—"), esc(x.closed_on || "—"), fmtN(x.days),
-      fmtPct(k.coverage), fmtN(k.reviewDays), `${corr} · ${fmtHM(k.correction)}`, fmtPct(obs), fmtPct(k.off / t * 100)];
-  });
-  const corr = (m.corrections || []).map(c => [esc(c.Date), esc(c.Correction_Type), esc(c.Category), fmtN(+c.Before_min), sgn(+c.Applied_min * (c.Direction === "REMOVE" ? -1 : 1), v => fmtN(v)), fmtN(+c.After_min), esc(c.Status), esc(c.Reason)]);
+  const corrections = m.corrections || [];
+  const byType = {}; corrections.forEach(c => { const t = cap((c.Correction_Type || "").toLowerCase().replace(/_/g, " ")); byType[t] = byType[t] || { n: 0, min: 0 }; byType[t].n++; byType[t].min += (+c.Applied_min || 0) * (c.Direction === "REMOVE" ? -1 : 1); });
+  const pending = H ? H.decisions.filter(d => /PENDING/i.test(d.status || "")) : [];
   const eda = m.eda_review;
-  el.innerHTML = `
-    <div class="card"><h2>Estado de cierre y calidad por mes</h2><p class="hint">Decisión del Period-Close Checklist, validador, cobertura, ajustes y evidencia observada</p>
-      ${table(["Mes", "Estado", "Validador", "Cerrado", "Días", "Cobertura", "Días revisión", "Ajustes (n · min)", "% Observado", "% Off-Device"], monthRows, [4, 5, 6, 7, 8, 9])}</div>
-    <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>Calidad de la evidencia — ${esc(monthLong(m.key))}</h2><p class="hint">Cómo se obtuvo cada minuto del mes</p>
-        ${stack100("Tipo de asignación", "Allocation_Type", alloc, total)}
-        ${stack100("Fuente", "Source", src, total)}
-        ${table(["Mapeo de taxonomía", "Horas", "Part."], Object.keys(map).sort((a, b) => map[b] - map[a]).map(k => [esc(k), fmtN(map[k] / 60, 1), fmtPct(map[k] / total * 100)]), [1, 2])}</div>
-      <div class="card"><h2>Ajustes manuales auditados</h2><p class="hint">Final_Correction_Audit del período</p>
-        ${corr.length ? table(["Fecha", "Tipo", "Categoría", "Antes", "Aplicado", "Después", "Estado", "Motivo"], corr, [3, 4, 5]) : `<div class="empty">Sin ajustes en el período.</div>`}</div>
-    </div>
-    ${eda ? `<div class="card" style="margin-top:16px"><h2>Candidatos de revisión de taxonomía (EDA)</h2><p class="hint">EDA_Taxonomy_Review_Candidates · primeras ${eda.rows.length} filas</p>${table(eda.headers, eda.rows.map(r => r.map(esc)))}</div>` : ""}
-    ${H ? `<div class="section-title">Hallazgos del análisis histórico anual (${esc(H.folder)})</div>
-      <div class="grid g2"><div class="card"><h2>Patrones</h2>${table(["ID", "Tema", "Descripción", "Clasificación", "Confianza"], H.findings.map(f => [esc(f.finding_id), esc(f.theme), esc(f.description), esc(f.classification), esc(f.confidence)]))}</div>
-      <div class="card"><h2>Decisiones pendientes</h2>${table(["ID", "Decisión", "Default actual", "Estado"], H.decisions.map(d => [esc(d.decision_id), esc(d.decision), esc(d.current_default_in_analysis), esc(d.status)]))}</div></div>` : ""}`;
-  bindTips(el);
+  const att = [];
+  MONTHS.forEach(x => { const si = statusInfo(x.status); if (si.l === "warn" || si.l === "bad") att.push({ tag: "Cierre", level: si.l, title: `${cap(monthLong(x.key))}: ${si.t.toLowerCase()}`, text: "Completar el checklist de cierre del período." }); });
+  if (!m.full_month) att.push({ tag: "Período", title: `${cap(monthLong(m.key))} sigue abierto`, text: `Cifras provisionales hasta ${fmtDate(m.end)}.` });
+  if (k.reviewDays && !statusInfo(m.status).closed) att.push({ tag: "Conciliación", level: "warn", title: `${k.reviewDays} días en revisión sin cerrar`, text: "Revisar en Diario › Conciliación diaria." });
+  if (pending.length) att.push({ tag: "Decisión", level: "warn", title: `${pending.length} decisiones históricas pendientes de validación`, text: "Detalle en Histórico." });
+  if (eda && eda.rows && eda.rows.length) att.push({ tag: "Clasificación", title: `${eda.rows.length} candidatos de revisión de taxonomía`, text: "Detalle abajo, en Candidatos de revisión de taxonomía." });
+  const monthRows = MONTHS.map(x => {
+    const kx = kpis(x), qx = qualityStats(x);
+    return { c: [esc(cap(monthLong(x.key))) + (x.full_month ? "" : " *"), statusHtml(x.status), esc(x.validator || "—"), x.closed_on ? fmtDate(x.closed_on) : "—", fmtN(x.days),
+      fmtPct(kx.coverage), fmtN(kx.reviewDays), `${qx.applied} · ${fmtHM(kx.correction)}`, fmtPct(qx.obs), fmtPct(qx.offPct)], s: [x.key, statusInfo(x.status).t, null, x.closed_on || null] };
+  });
+  const corr = corrections.map(c => ({ c: [fmtDate(c.Date), esc(cap((c.Correction_Type || "").toLowerCase().replace(/_/g, " "))), esc(c.Category), fmtN(+c.Before_min), sgn(+c.Applied_min * (c.Direction === "REMOVE" ? -1 : 1), v => fmtN(v)), fmtN(+c.After_min), esc(c.Status === "APPLIED" ? "Aplicado" : cap((c.Status || "").toLowerCase())), esc(c.Reason)], s: [c.Date] }));
+
+  el.innerHTML = strip([statusHtml(m.status), m.validator ? `${esc(m.validator)} controles superados` : "Validación pendiente", m.closed_on ? `Cerrado el ${fmtDate(m.closed_on)}` : `Fin del período: ${fmtDate(monthEnd(m))}`,
+      `${q.applied} ajustes aplicados`, `${att.length} puntos abiertos`])
+    + kpiRow([
+      { l: "Evidencia observada", v: fmtPct(q.obs), u: "del tiempo del mes", def: "Minutos capturados directamente por una fuente, sin estimar ni añadir a mano.", c: cmpText(v => fmtN(v, 1) + " pp", q.obs, qp && qp.obs, pl) },
+      kpiTile(DEF.coverage, k, kp, pl),
+      kpiTile(DEF.reviewDays, k, kp, pl),
+      { l: "Ajustes aplicados", v: fmtN(q.applied), u: `${fmtHM(k.correction)} en total`, def: "Correcciones manuales auditadas y aplicadas en el período.", c: cmpText(fmtN, q.applied, qp && qp.applied, pl) },
+      { l: "Fuera de dispositivos", v: fmtPct(q.offPct), u: "del tiempo del mes", def: "Parte del reloj que ninguna fuente registró, como porcentaje del tiempo analizado.", c: cmpText(v => fmtN(v, 1) + " pp", q.offPct, qp && qp.offPct, pl) },
+    ])
+    + layout([
+      card("Calidad de la evidencia", stack100("Tipo de asignación", "Allocation_Type", alloc, total) + stack100("Fuente", "Source", src, total), { unit: "% del mes", sub: "Cómo se obtuvo cada minuto del período." }),
+      card("Estado de cierre por mes", `<div class="kv">${MONTHS.slice().reverse().map(x => `<div class="kv-r"><span class="kv-l">${esc(cap(monthLong(x.key)))}</span><span class="kv-v">${statusHtml(x.status)}</span></div>`).join("")}</div>`, { unit: `${MONTHS.length} meses` }),
+    ], [
+      railCard("Mapeo de taxonomía", Object.keys(map).sort((a, b) => map[b] - map[a]).map(x => ({ l: x, v: `${fmtN(map[x] / 60, 1)} h <span class="mut">${fmtPct(map[x] / total * 100, 0)}</span>` })), { total: ["Total", fmtH(total)], unit: "horas" }),
+      railCard("Ajustes manuales", Object.entries(byType).map(([t, o]) => ({ l: t, v: `${o.n} <span class="mut">· ${sgn(o.min, fmtHM)}</span>` })), { total: ["Total", `${corrections.length} <span class="mut">· ${sgn(Object.values(byType).reduce((s, o) => s + o.min, 0), fmtHM)}</span>`], unit: "n · minutos" }),
+    ])
+    + attentionCard(att)
+    + detailsBlock([
+      more("Estado de cierre y calidad por mes", dt({ cols: cols(["Mes", "Estado", "Controles", "Cerrado", "Días", "Cobertura", "Días en revisión", "Ajustes (n · min)", "% observado", "% fuera de dispositivos"], [4, 5, 6, 7, 8, 9]), rows: monthRows })
+        + (MONTHS.some(x => !x.full_month) ? `<div class="note">* mes provisional o parcial</div>` : ""), `${MONTHS.length} meses`),
+      more("Ajustes manuales auditados", dt({ cols: cols(["Fecha", "Tipo", "Categoría", "Antes", "Aplicado", "Después", "Estado", "Motivo"], [3, 4, 5]), rows: corr, empty: "Sin ajustes en el período." }), `${corr.length} ajustes`),
+      eda ? more("Candidatos de revisión de taxonomía", dt({ cols: cols(eda.headers), rows: eda.rows.map(r => r.map(esc)) }), `${eda.rows.length} filas`) : "",
+      H ? more("Hallazgos del análisis histórico", dt({ cols: cols(["Tema", "Descripción", "Clasificación", "Confianza"]),
+        rows: H.findings.map(f => [esc(f.theme), esc(f.description), esc(cap((f.classification || "").toLowerCase().replace(/_/g, " "))), esc(cap((f.confidence || "").toLowerCase()))]) }), `${H.findings.length} hallazgos`) : "",
+      H ? more("Decisiones históricas", dt({ cols: cols(["Decisión", "Por qué importa", "Supuesto actual", "Estado"]),
+        rows: H.decisions.map(d => [esc(d.decision), esc(d.why_it_matters), esc(d.current_default_in_analysis), `<span class="st">${dot(/PENDING/i.test(d.status) ? "warn" : "")}${esc(/PENDING/i.test(d.status) ? "Pendiente de validación" : cap((d.status || "").toLowerCase().replace(/_/g, " ")))}</span>`]) }), `${pending.length} pendientes`) : "",
+    ]);
 }
 
 /* ------------------------------------------------------------------ shell */
-const TABS = [["overview", "Resumen", renderOverview], ["history", "Histórico", renderHistory], ["taxonomy", "Taxonomía", renderTaxonomy],
-  ["daily", "Diario", renderDaily], ["compare", "Comparativo", renderCompare], ["budget", "Presupuesto", renderBudget], ["quality", "Calidad y cierre", renderQuality]];
-function render() {
-  TABS.forEach(([id]) => document.getElementById("tab-" + id).classList.toggle("active", id === S.tab));
-  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === S.tab));
-  (TABS.find(t => t[0] === S.tab) || TABS[0])[2]();
-  try { localStorage.setItem("tad.tab", S.tab); } catch (e) {}
+const VIEWS = [
+  { id: "overview", title: "Resumen", group: "", fn: renderOverview },
+  { id: "budget", title: "Presupuesto", group: "", fn: renderBudget },
+  { id: "history", title: "Histórico", group: "Análisis", fn: renderHistory },
+  { id: "taxonomy", title: "Taxonomía", group: "Análisis", fn: renderTaxonomy },
+  { id: "daily", title: "Diario", group: "Análisis", fn: renderDaily },
+  { id: "compare", title: "Comparativo", group: "Análisis", fn: renderCompare },
+  { id: "quality", title: "Calidad y cierre", group: "Control", fn: renderQuality },
+];
+function navBadges() {
+  const m = BY_KEY[S.month], out = {};
+  try { const bm = budgetModel(m); if (bm && bm.notRec.length) out.budget = bm.notRec.length; } catch (e) {}
+  const rd = kpis(m).reviewDays; if (rd) out.quality = rd;
+  return out;
 }
-document.getElementById("gen").textContent =
-  `Generado ${D.generated_at} · ${MONTHS.length} mes(es) del sistema actual${H ? ` + histórico ${H.folder.replace("Annual_", "")}` : ""}${B ? ` · presupuesto ${B.version}` : ""}`;
+function renderNav() {
+  const badges = navBadges();
+  let html = "", g = null;
+  VIEWS.forEach(v => {
+    if (v.group !== g) { g = v.group; if (g) html += `<div class="nav-g">${esc(g)}</div>`; }
+    html += `<a class="nav-a ${v.id === S.tab ? "on" : ""}" href="#${v.id}/${S.month}" ${v.id === S.tab ? 'aria-current="page"' : ""}><span>${esc(v.title)}</span>${badges[v.id] ? `<span class="nb">${badges[v.id]}</span>` : ""}</a>`;
+  });
+  document.getElementById("nav").innerHTML = html;
+  const m = BY_KEY[S.month];
+  document.getElementById("sideFoot").innerHTML = `${statusHtml(m.status)}<span>${esc(cap(monthLong(m.key)))}${m.full_month ? "" : " · parcial"}</span>
+    <span>Actualizado ${esc(D.generated_at)}</span><button id="themeBtn" title="Cambiar tema claro/oscuro">Tema claro/oscuro</button>`;
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("tad.theme", root.dataset.theme); } catch (e) {}
+    render();
+  });
+}
+function comparisonLabel() {
+  const m = BY_KEY[S.month], p = prevOf(m);
+  if (S.tab === "compare") { ensureCompare(); return `vs ${monthLong(S.cmpA)}`; }
+  if (S.tab === "budget") return B ? `vs presupuesto ${B.version}` : "";
+  if (S.tab === "history") { const i = HIST_MONTHS.indexOf(S.month); return i > 0 ? `vs ${monthLong(HIST_MONTHS[i - 1])}` : "sin mes previo"; }
+  return p ? `vs ${monthLong(p.key)}` : "sin mes previo";
+}
+function renderFilters() {
+  const panel = document.getElementById("filters"), btn = document.getElementById("filtersBtn");
+  const m = BY_KEY[S.month];
+  let html = "", active = 0;
+  if (S.tab === "taxonomy") {
+    const opts = d => [...new Set(m.rows.map(r => r[d]))].sort();
+    active = TAX_DIMS.filter(d => S.taxF[d]).length;
+    html = `<div class="fl">${TAX_DIMS.map(d => `<label>${LABEL_ES[d]}<select data-f="${d}"><option value="">Todos</option>${opts(d).map(o => `<option ${S.taxF[d] === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`).join("")}
+      <button id="fClear" ${active ? "" : "disabled"}>Limpiar filtros</button></div>`;
+  } else if (S.tab === "compare") {
+    ensureCompare();
+    const monthOpts = sel => MONTHS.map(x => `<option value="${x.key}" ${x.key === sel ? "selected" : ""}>${esc(cap(monthLong(x.key)))}</option>`).join("");
+    html = `<div class="fl"><label>Mes A<select id="cmpA">${monthOpts(S.cmpA)}</select></label><label>Mes B<select id="cmpB">${monthOpts(S.cmpB)}</select></label></div>`;
+  } else if (S.tab === "budget" && B && B.phases.length) {
+    if (!S.budgetPhase) S.budgetPhase = CUR_PHASE;
+    active = S.budgetPhase !== CUR_PHASE ? 1 : 0;
+    html = `<div class="fl"><label>Fase para composición y referencia<select id="phaseSel">${B.phases.map(p => `<option ${p.phase === S.budgetPhase ? "selected" : ""}>${esc(p.phase)}</option>`).join("")}</select></label></div>`;
+  } else {
+    html = `<div class="fl"><span class="mut">Esta vista no tiene filtros secundarios.</span></div>`;
+  }
+  panel.innerHTML = html;
+  panel.hidden = !S.filtersOpen;
+  btn.textContent = active ? `Filtros (${active})` : "Filtros";
+  btn.setAttribute("aria-expanded", String(S.filtersOpen));
+  panel.querySelectorAll("select[data-f]").forEach(s => s.addEventListener("change", () => { S.taxF[s.dataset.f] = s.value; render(); }));
+  const clr = document.getElementById("fClear"); if (clr) clr.addEventListener("click", () => { S.taxF = {}; render(); });
+  const a = document.getElementById("cmpA"); if (a) a.addEventListener("change", e => { S.cmpA = e.target.value; render(); });
+  const b = document.getElementById("cmpB"); if (b) b.addEventListener("change", e => { S.cmpB = e.target.value; render(); });
+  const ph = document.getElementById("phaseSel"); if (ph) ph.addEventListener("change", e => { S.budgetPhase = e.target.value; render(); });
+}
+function render() {
+  const view = VIEWS.find(v => v.id === S.tab) || VIEWS[0];
+  const m = BY_KEY[S.month];
+  hideTip(); DT_PENDING.length = 0;
+  document.getElementById("crumb").textContent = `Time Accounting${view.group ? " › " + view.group : ""} › ${cap(monthLong(S.month))}`;
+  document.getElementById("pageTitle").textContent = view.title;
+  document.title = `${view.title} · Time Accounting`;
+  document.getElementById("monthSel").value = S.month;
+  const banner = document.getElementById("banner"), page = document.getElementById("page");
+  banner.innerHTML = "";
+  try { renderNav(); } catch (e) { console.error(e); }
+  try { document.getElementById("cmpLabel").textContent = comparisonLabel(); renderFilters(); } catch (e) { console.error(e); }
+  if (!m.rows.length && view.id !== "history" && view.id !== "budget") {
+    banner.innerHTML = `<div class="banner"><i class="dot bad"></i>${esc(cap(monthLong(m.key)))} no tiene registros en el cierre. Revisa la generación de datos del período.</div>`;
+    page.innerHTML = emptyPage("Sin datos para este período.");
+    return;
+  }
+  try {
+    view.fn(page);
+    mountTables();
+    bindTips(page);
+  } catch (e) {
+    console.error(e);
+    banner.innerHTML = `<div class="banner"><i class="dot bad"></i>No se pudo mostrar esta vista por un problema con los datos (${esc(e.message)}). El resto del tablero sigue disponible.</div>`;
+    page.innerHTML = emptyPage("Vista no disponible para este período.");
+  }
+}
+/* Routing: one page per view, #view or #view/YYYY-MM. */
+function readHash() {
+  const [hTab, hMonth] = location.hash.slice(1).split("/");
+  if (VIEWS.some(v => v.id === hTab)) S.tab = hTab;
+  if (hMonth && BY_KEY[hMonth] && hMonth !== S.month) { S.month = hMonth; S.cmpA = S.cmpB = null; }
+}
+const go = (tab, month) => { const h = `#${tab}/${month}`; if (location.hash === h) render(); else location.hash = h; };
 const monthSel = document.getElementById("monthSel");
-monthSel.innerHTML = MONTHS.map(m => `<option value="${m.key}">${esc(monthLong(m.key))}${m.full_month ? "" : " (interino)"}</option>`).reverse().join("");
-monthSel.value = S.month;
-monthSel.addEventListener("change", () => { S.month = monthSel.value; S.cmpA = S.cmpB = null; render(); });
-document.getElementById("tabs").innerHTML = TABS.map(([id, n]) => `<button role="tab" data-t="${id}">${n}</button>`).join("");
-document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => { S.tab = b.dataset.t; render(); }));
-document.getElementById("themeBtn").addEventListener("click", () => {
-  const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("tad.theme", root.dataset.theme); } catch (e) {}
-  render();
+monthSel.innerHTML = MONTHS.map(m => `<option value="${m.key}">${esc(cap(monthLong(m.key)))}${m.full_month ? "" : " (provisional)"}</option>`).reverse().join("");
+monthSel.addEventListener("change", () => go(S.tab, monthSel.value));
+document.getElementById("filtersBtn").addEventListener("click", () => {
+  S.filtersOpen = !S.filtersOpen;
+  document.getElementById("filters").hidden = !S.filtersOpen;
+  document.getElementById("filtersBtn").setAttribute("aria-expanded", String(S.filtersOpen));
 });
-try { const t = localStorage.getItem("tad.theme"); if (t) document.documentElement.dataset.theme = t;
-  const tb = localStorage.getItem("tad.tab"); if (tb && TABS.some(x => x[0] === tb)) S.tab = tb; } catch (e) {}
-/* Deep links: #history, #budget, ... and optional month: #taxonomy/2026-09 */
-const [hTab, hMonth] = location.hash.slice(1).split("/");
-if (TABS.some(x => x[0] === hTab)) S.tab = hTab;
-if (hMonth && BY_KEY[hMonth]) { S.month = hMonth; monthSel.value = hMonth; }
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+document.getElementById("pdfBtn").addEventListener("click", () => window.print());
+let openedForPrint = [];
+addEventListener("beforeprint", () => { openedForPrint = [...document.querySelectorAll("details.more:not([open])")]; openedForPrint.forEach(d => d.open = true); });
+addEventListener("afterprint", () => { openedForPrint.forEach(d => d.open = false); openedForPrint = []; });
+addEventListener("hashchange", () => { readHash(); render(); });
+try { const t = localStorage.getItem("tad.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+readHash();
+let rz, lastW = innerWidth; addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rz); rz = setTimeout(render, 150); });
 render();
 </script>
 </body>
